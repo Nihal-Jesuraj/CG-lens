@@ -1,0 +1,259 @@
+[
+  {
+    "run_id": "smoke_X5",
+    "family": "smoke",
+    "q": 8,
+    "L": 2,
+    "map": "zz",
+    "level": "original",
+    "model": "qsvm",
+    "repeat": 0,
+    "fold": 0,
+    "re_tune": true,
+    "C": 0.1,
+    "s": 0.125,
+    "score": 0.5910307528728581,
+    "edge_hit": true,
+    "extensions": 1,
+    "still_at_edge": true,
+    "grid_C": [
+      0.1,
+      1.0,
+      10.0,
+      100.0
+    ],
+    "grid_P": [
+      0.125,
+      0.25,
+      0.5,
+      1.0,
+      2.0
+    ],
+    "n_evaluated": 20
+  },
+  {
+    "run_id": "smoke_X5",
+    "family": "smoke",
+    "q": 8,
+    "L": 2,
+    "map": "zz",
+    "level": "original",
+    "model": "rbf",
+    "repeat": 0,
+    "fold": 0,
+    "re_tune": true,
+    "C": 100.0,
+    "g": 0.1,
+    "score": 0.6478946857236331,
+    "edge_hit": true,
+    "extensions": 1,
+    "still_at_edge": false,
+    "grid_C": [
+      0.1,
+      1.0,
+      10.0,
+      100.0,
+      1000.0
+    ],
+    "grid_P": [
+      0.01,
+      0.1,
+      1.0,
+      10.0
+    ],
+    "n_evaluated": 20
+  },
+  {
+    "run_id": "smoke_X5",
+    "family": "smoke",
+    "q": 8,
+    "L": 2,
+    "map": "zz",
+    "level": "M0_R8_SNR25",
+    "model": "qsvm",
+    "repeat": 0,
+    "fold": 0,
+    "re_tune": true,
+    "C": 1.0,
+    "s": 0.25,
+    "score": 0.6105177534453851,
+    "edge_hit": true,
+    "extensions": 1,
+    "still_at_edge": false,
+    "grid_C": [
+      0.1,
+      1.0,
+      10.0,
+      100.0
+    ],
+    "grid_P": [
+      0.125,
+      0.25,
+      0.5,
+      1.0,
+      2.0
+    ],
+    "n_evaluated": 20
+  },
+  {
+    "run_id": "smoke_X5",
+    "family": "smoke",
+    "q": 8,
+    "L": 2,
+    "map": "zz",
+    "level": "M0_R8_SNR25",
+    "model": "rbf",
+    "repeat": 0,
+    "fold": 0,
+    "re_tune": true,
+    "C": 100.0,
+    "g": 0.1,
+    "score": 0.6445666175929333,
+    "edge_hit": true,
+    "extensions": 1,
+    "still_at_edge": false,
+    "grid_C": [
+      0.1,
+      1.0,
+      10.0,
+      100.0,
+      1000.0
+    ],
+    "grid_P": [
+      0.01,
+      0.1,
+      1.0,
+      10.0
+    ],
+    "n_evaluated": 20
+  },
+  {
+    "run_id": "smoke_X6",
+    "family": "smoke",
+    "q": 8,
+    "L": 2,
+    "map": "zz",
+    "level": "M1_R4_SNRinf",
+    "model": "qsvm",
+    "repeat": 0,
+    "fold": 0,
+    "re_tune": true,
+    "C": 0.1,
+    "s": 0.125,
+    "score": 0.5920724195395248,
+    "edge_hit": true,
+    "extensions": 1,
+    "still_at_edge": true,
+    "grid_C": [
+      0.1,
+      1.0,
+      10.0,
+      100.0
+    ],
+    "grid_P": [
+      0.125,
+      0.25,
+      0.5,
+      1.0,
+      2.0
+    ],
+    "n_evaluated": 20
+  },
+  {
+    "run_id": "smoke_X6",
+    "family": "smoke",
+    "q": 8,
+    "L": 2,
+    "map": "zz",
+    "level": "M1_R4_SNRinf",
+    "model": "rbf",
+    "repeat": 0,
+    "fold": 0,
+    "re_tune": true,
+    "C": 100.0,
+    "g": 0.1,
+    "score": 0.6520613523902997,
+    "edge_hit": true,
+    "extensions": 1,
+    "still_at_edge": false,
+    "grid_C": [
+      0.1,
+      1.0,
+      10.0,
+      100.0,
+      1000.0
+    ],
+    "grid_P": [
+      0.01,
+      0.1,
+      1.0,
+      10.0
+    ],
+    "n_evaluated": 20
+  },
+  {
+    "run_id": "smoke_X6",
+    "family": "smoke",
+    "q": 8,
+    "L": 2,
+    "map": "zz",
+    "level": "M2_R4_SNRinf",
+    "model": "qsvm",
+    "repeat": 0,
+    "fold": 0,
+    "re_tune": true,
+    "C": 0.01,
+    "s": 0.125,
+    "score": 0.5962390862061915,
+    "edge_hit": true,
+    "extensions": 2,
+    "still_at_edge": true,
+    "grid_C": [
+      0.01,
+      0.1,
+      1.0,
+      10.0,
+      100.0
+    ],
+    "grid_P": [
+      0.125,
+      0.25,
+      0.5,
+      1.0,
+      2.0
+    ],
+    "n_evaluated": 25
+  },
+  {
+    "run_id": "smoke_X6",
+    "family": "smoke",
+    "q": 8,
+    "L": 2,
+    "map": "zz",
+    "level": "M2_R4_SNRinf",
+    "model": "rbf",
+    "repeat": 0,
+    "fold": 0,
+    "re_tune": true,
+    "C": 100.0,
+    "g": 0.1,
+    "score": 0.6520613523902997,
+    "edge_hit": true,
+    "extensions": 1,
+    "still_at_edge": false,
+    "grid_C": [
+      0.1,
+      1.0,
+      10.0,
+      100.0,
+      1000.0
+    ],
+    "grid_P": [
+      0.01,
+      0.1,
+      1.0,
+      10.0
+    ],
+    "n_evaluated": 20
+  }
+]
