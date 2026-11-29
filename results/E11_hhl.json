@@ -1,0 +1,199 @@
+{
+ "experiment": "E11",
+ "written_utc": "2026-11-29T07:01:11Z",
+ "status": "analysis only: no quantum advantage is claimed and none is observed",
+ "eps": 1e-06,
+ "cost_model": {
+  "cg": "iters * O(N log N) per matvec; measured iters from the committed files",
+  "hhl": "O(kappa^2 log N / eps) circuit depth (O(kappa log N) with variable-time amplitude amplification), excluding state preparation and readout",
+  "omitted": "state preparation for an arbitrary image (O(N^2) gates or QRAM) and classical readout (O(N^2) amplitudes by tomography) are listed separately because they dominate at these sizes",
+  "note": "the proxy is a gate-count model, not a runtime measurement; the two sides are not directly commensurable and the ratio is indicative only"
+ },
+ "rows": [
+  {
+   "operator": "32x32",
+   "N": 1024,
+   "n_qubits": 10,
+   "mu": 0.1,
+   "lam": 0.01,
+   "kappa": 17.944723516625807,
+   "cg_iters": 48,
+   "source": "results/e2a1_summary.csv",
+   "eps": 1e-06,
+   "cg_work_proxy": 491520.0,
+   "hhl_depth_proxy": 3220131020.881433,
+   "hhl_variable_time_proxy": 179447235.16625807,
+   "hhl_over_cg": 6551.373333499009,
+   "state_prep_gates": 1048576,
+   "readout_samples": 1024
+  },
+  {
+   "operator": "32x32",
+   "N": 1024,
+   "n_qubits": 10,
+   "mu": 0.01,
+   "lam": 0.01,
+   "kappa": 44.66241719072539,
+   "cg_iters": 86,
+   "source": "results/e2a1_summary.csv",
+   "eps": 1e-06,
+   "cg_work_proxy": 880640.0,
+   "hhl_depth_proxy": 19947315093.184032,
+   "hhl_variable_time_proxy": 446624171.9072539,
+   "hhl_over_cg": 22650.930111264573,
+   "state_prep_gates": 1048576,
+   "readout_samples": 1024
+  },
+  {
+   "operator": "32x32",
+   "N": 1024,
+   "n_qubits": 10,
+   "mu": 0.001,
+   "lam": 0.01,
+   "kappa": 404.5467167603712,
+   "cg_iters": 257,
+   "source": "results/e2a1_summary.csv",
+   "eps": 1e-06,
+   "cg_work_proxy": 2631680.0,
+   "hhl_depth_proxy": 1636580460415.9602,
+   "hhl_variable_time_proxy": 4045467167.6037126,
+   "hhl_over_cg": 621876.694892981,
+   "state_prep_gates": 1048576,
+   "readout_samples": 1024
+  },
+  {
+   "operator": "32x32",
+   "N": 1024,
+   "n_qubits": 10,
+   "mu": 0.0001,
+   "lam": 0.01,
+   "kappa": 4019.495217526536,
+   "cg_iters": 792,
+   "source": "results/e2a1_summary.csv",
+   "eps": 1e-06,
+   "cg_work_proxy": 8110080.0,
+   "hhl_depth_proxy": 161563418037187.0,
+   "hhl_variable_time_proxy": 40194952175.265366,
+   "hhl_over_cg": 19921310.028654095,
+   "state_prep_gates": 1048576,
+   "readout_samples": 1024
+  },
+  {
+   "operator": "128x128",
+   "N": 16384,
+   "n_qubits": 14,
+   "mu": NaN,
+   "lam": NaN,
+   "kappa": 32.49044500239292,
+   "cg_iters": 52,
+   "source": "results/e2a2_cg.csv (first k with resid_rel < 1e-9)",
+   "eps": 1e-06,
+   "cg_work_proxy": 11927552.0,
+   "hhl_depth_proxy": 14778806230.349266,
+   "hhl_variable_time_proxy": 454866230.0335009,
+   "hhl_over_cg": 1239.0477300245068,
+   "state_prep_gates": 268435456,
+   "readout_samples": 16384
+  }
+ ],
+ "toy": [
+  {
+   "system": "exact-spectrum",
+   "n_clock": 4,
+   "n_qubits": 7,
+   "clock_resolution": 0.0625,
+   "success_probability": 0.2610535611968737,
+   "fidelity_vs_exact": 1.0,
+   "relative_error": 6.050366919814549e-15,
+   "C": 0.22500000000000012,
+   "eigenvalues": [
+    0.2500000000000001,
+    0.4374999999999998,
+    0.6249999999999998,
+    0.8125
+   ],
+   "gate_counts": {
+    "hadamards": 8,
+    "oracle_blocks": 8,
+    "qft_gates": 24,
+    "rotation": 1,
+    "note": "each oracle block is exp(+/-2 pi i 2^j A); its own cost is O(N^2) dense or O(s log N) sparse and is not decomposed into elementary gates here"
+   }
+  },
+  {
+   "system": "generic",
+   "n_clock": 5,
+   "n_qubits": 8,
+   "clock_resolution": 0.03125,
+   "success_probability": 0.21601997087545222,
+   "fidelity_vs_exact": 0.9992717616796626,
+   "relative_error": 0.026988348437757808,
+   "C": 0.10937691813461389,
+   "eigenvalues": [
+    0.12152990903845988,
+    0.26391105399998216,
+    0.607649545192299,
+    0.9513880363846159
+   ],
+   "gate_counts": {
+    "hadamards": 10,
+    "oracle_blocks": 10,
+    "qft_gates": 34,
+    "rotation": 1,
+    "note": "each oracle block is exp(+/-2 pi i 2^j A); its own cost is O(N^2) dense or O(s log N) sparse and is not decomposed into elementary gates here"
+   }
+  },
+  {
+   "system": "generic",
+   "n_clock": 6,
+   "n_qubits": 9,
+   "clock_resolution": 0.015625,
+   "success_probability": 0.2133116759709207,
+   "fidelity_vs_exact": 0.9998479672981346,
+   "relative_error": 0.012330388509290944,
+   "C": 0.10937691813461389,
+   "eigenvalues": [
+    0.12152990903845988,
+    0.26391105399998216,
+    0.607649545192299,
+    0.9513880363846159
+   ],
+   "gate_counts": {
+    "hadamards": 12,
+    "oracle_blocks": 12,
+    "qft_gates": 48,
+    "rotation": 1,
+    "note": "each oracle block is exp(+/-2 pi i 2^j A); its own cost is O(N^2) dense or O(s log N) sparse and is not decomposed into elementary gates here"
+   }
+  },
+  {
+   "system": "generic",
+   "n_clock": 8,
+   "n_qubits": 11,
+   "clock_resolution": 0.00390625,
+   "success_probability": 0.22432767142671572,
+   "fidelity_vs_exact": 0.9999974470217471,
+   "relative_error": 0.0015978047071074674,
+   "C": 0.10937691813461389,
+   "eigenvalues": [
+    0.12152990903845988,
+    0.26391105399998216,
+    0.607649545192299,
+    0.9513880363846159
+   ],
+   "gate_counts": {
+    "hadamards": 16,
+    "oracle_blocks": 16,
+    "qft_gates": 80,
+    "rotation": 1,
+    "note": "each oracle block is exp(+/-2 pi i 2^j A); its own cost is O(N^2) dense or O(s log N) sparse and is not decomposed into elementary gates here"
+   }
+  }
+ ],
+ "conclusion": "At N = 1024 and 16384 the measured kappa (17.9 to 4019.5) makes the HHL depth proxy larger than the CG work proxy, and preparation plus readout add at least O(N^2) on the quantum side. On this evidence the quantum route offers no advantage for this reconstruction problem; this is a cost-model argument, not a demonstration.",
+ "caveats": [
+  "No quantum hardware and no quantum simulation of the reconstruction is used; the toy is 4x4 and classical.",
+  "The cost proxy ignores constants and the O(kappa log N) variable-time variant is listed separately.",
+  "The comparison is against the hand-written CG with a fixed tolerance, not against an optimised classical solver."
+ ]
+}

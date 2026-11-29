@@ -1,0 +1,233 @@
+{
+ "experiment": "E10",
+ "written_utc": "2026-11-29T06:57:43Z",
+ "n_slices": 294,
+ "n_patients": 150,
+ "verification": {
+  "convention": "QFT|j> = N^-1/2 sum_k exp(+2*pi*i*j*k/N)|k>; QFT^dagger = numpy.fft.fft(norm='ortho'); 2-D image transform = QFT^dagger (x) QFT^dagger = numpy.fft.fft2(norm='ortho')",
+  "gate_counts": {
+   "one_axis_7q": 31,
+   "two_axis_14q": 62,
+   "formula": "n + n(n-1)/2 + n//2 per axis, doubled for the separable 2-D transform"
+  },
+  "max_abs_error_overall": 1.2084439837303623e-14,
+  "max_abs_error_fft2": 4.453364592678439e-15,
+  "rows": [
+   {
+    "check": "qft_matrix_n1",
+    "n_qubits": 1,
+    "dim": 2,
+    "max_abs_error": 8.659560562354932e-17
+   },
+   {
+    "check": "inverse_roundtrip_n1",
+    "n_qubits": 1,
+    "dim": 2,
+    "max_abs_error": 3.3306690738754696e-16
+   },
+   {
+    "check": "qft_matrix_n2",
+    "n_qubits": 2,
+    "dim": 4,
+    "max_abs_error": 2.6891698152134724e-16
+   },
+   {
+    "check": "inverse_roundtrip_n2",
+    "n_qubits": 2,
+    "dim": 4,
+    "max_abs_error": 3.3377556919209977e-16
+   },
+   {
+    "check": "qft_matrix_n3",
+    "n_qubits": 3,
+    "dim": 8,
+    "max_abs_error": 1.415262216750919e-15
+   },
+   {
+    "check": "inverse_roundtrip_n3",
+    "n_qubits": 3,
+    "dim": 8,
+    "max_abs_error": 5.614352801745629e-16
+   },
+   {
+    "check": "qft_matrix_n4",
+    "n_qubits": 4,
+    "dim": 16,
+    "max_abs_error": 3.7830966782820685e-15
+   },
+   {
+    "check": "inverse_roundtrip_n4",
+    "n_qubits": 4,
+    "dim": 16,
+    "max_abs_error": 4.440901539878845e-16
+   },
+   {
+    "check": "qft_matrix_n5",
+    "n_qubits": 5,
+    "dim": 32,
+    "max_abs_error": 5.6179506545216525e-15
+   },
+   {
+    "check": "inverse_roundtrip_n5",
+    "n_qubits": 5,
+    "dim": 32,
+    "max_abs_error": 4.443440612205965e-16
+   },
+   {
+    "check": "qft_matrix_n6",
+    "n_qubits": 6,
+    "dim": 64,
+    "max_abs_error": 7.978328020265154e-15
+   },
+   {
+    "check": "inverse_roundtrip_n6",
+    "n_qubits": 6,
+    "dim": 64,
+    "max_abs_error": 4.441486508216085e-16
+   },
+   {
+    "check": "qft_matrix_n7",
+    "n_qubits": 7,
+    "dim": 128,
+    "max_abs_error": 1.2084439837303623e-14
+   },
+   {
+    "check": "inverse_roundtrip_n7",
+    "n_qubits": 7,
+    "dim": 128,
+    "max_abs_error": 3.337537292049757e-16
+   },
+   {
+    "check": "fft2_agreement_8x8",
+    "n_qubits": 3,
+    "dim": 64,
+    "max_abs_error": 9.694605782913356e-16
+   },
+   {
+    "check": "fft2_roundtrip_8x8",
+    "n_qubits": 3,
+    "dim": 64,
+    "max_abs_error": 3.9968749251817146e-15
+   },
+   {
+    "check": "fft2_agreement_16x16",
+    "n_qubits": 4,
+    "dim": 256,
+    "max_abs_error": 2.6870278689498757e-15
+   },
+   {
+    "check": "fft2_roundtrip_16x16",
+    "n_qubits": 4,
+    "dim": 256,
+    "max_abs_error": 5.329457367600826e-15
+   },
+   {
+    "check": "fft2_agreement_128x128",
+    "n_qubits": 7,
+    "dim": 16384,
+    "max_abs_error": 4.453364592678439e-15
+   },
+   {
+    "check": "fft2_roundtrip_128x128",
+    "n_qubits": 7,
+    "dim": 16384,
+    "max_abs_error": 1.065971199419682e-14
+   }
+  ],
+  "tolerance": "1e-10 absolute on statevector/image entries; observed errors are ~1e-15"
+ },
+ "postselection": [
+  {
+   "R": 2,
+   "n_slices": 294,
+   "sampled_fraction_mean": 0.5000064356797407,
+   "success_prob_mean": 0.9951055967145939,
+   "success_prob_sd": 0.0026312279160976286,
+   "success_prob_min": 0.9844990396536536,
+   "success_prob_max": 0.9992411879606324,
+   "nominal_1_over_R": 0.5
+  },
+  {
+   "R": 4,
+   "n_slices": 294,
+   "sampled_fraction_mean": 0.2500026988334396,
+   "success_prob_mean": 0.9838101268164985,
+   "success_prob_sd": 0.007555724027056254,
+   "success_prob_min": 0.9566612756060499,
+   "success_prob_max": 0.9977803870538534,
+   "nominal_1_over_R": 0.25
+  },
+  {
+   "R": 6,
+   "n_slices": 294,
+   "sampled_fraction_mean": 0.16668638891103316,
+   "success_prob_mean": 0.9697097956216008,
+   "success_prob_sd": 0.011799134696048475,
+   "success_prob_min": 0.9268250811159795,
+   "success_prob_max": 0.9959401542399492,
+   "nominal_1_over_R": 0.16666666666666666
+  },
+  {
+   "R": 8,
+   "n_slices": 294,
+   "sampled_fraction_mean": 0.12499750876913265,
+   "success_prob_mean": 0.9510355471981468,
+   "success_prob_sd": 0.016026293866884152,
+   "success_prob_min": 0.8930799298304426,
+   "success_prob_max": 0.9923848212771172,
+   "nominal_1_over_R": 0.125
+  }
+ ],
+ "postselection_note": "success probability is energy-weighted, so it exceeds the 1/R pixel fraction because the variable-density mask keeps the low-frequency centre",
+ "caveats": [
+  "All numbers are exact classical statevector arithmetic; no quantum hardware is used and no speedup is claimed.",
+  "Amplitude-encoding an arbitrary 128x128 image needs O(N^2) gates or QRAM; that cost is not counted.",
+  "The k-space oracle, the postselection measurement and the phase readout are assumed, not implemented.",
+  "The classical fft2 is the correctness reference, not a performance competitor."
+ ],
+ "shots": {
+  "n_slices": 294,
+  "draws_per_slice": 5,
+  "counts": [
+   1000,
+   10000,
+   100000,
+   1000000
+  ],
+  "summary": [
+   {
+    "R": 4,
+    "S": 1000,
+    "mean": 20.082784877653488,
+    "std": 1.1723996825348906,
+    "min": 17.720646028245554,
+    "max": 24.656791612626442
+   },
+   {
+    "R": 4,
+    "S": 10000,
+    "mean": 24.478513786745562,
+    "std": 1.2818855831944427,
+    "min": 21.41840143155254,
+    "max": 30.52500935044888
+   },
+   {
+    "R": 4,
+    "S": 100000,
+    "mean": 28.659846034016912,
+    "std": 1.6114143126709117,
+    "min": 24.8609048072209,
+    "max": 35.36508588183674
+   },
+   {
+    "R": 4,
+    "S": 1000000,
+    "mean": 30.201136095106524,
+    "std": 2.074016158628688,
+    "min": 25.830573016259013,
+    "max": 38.773413590000736
+   }
+  ],
+  "model": "multinomial counts over retained frequencies; phases and image norm taken from the exact state (oracle); zero-filled inverse QFT; PSNR(MAX=1)"
+ }
+}
