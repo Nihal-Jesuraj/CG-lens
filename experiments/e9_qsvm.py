@@ -5,7 +5,9 @@ Everything here is an exact classical statevector simulation (NumPy
 
 The pre-registration is ``results/E9_prereg.json``, committed and tagged
 ``e9-prereg``.  The runner refuses to start unless every pinned code SHA-256,
-every data SHA-256, and the tagged pre-registration itself match.
+every data SHA-256, and the tagged pre-registration itself match.  Amendment 1
+(``results/E9_prereg_amendment_1.json``, tagged ``e9-prereg-amendment-1``) is
+verified in the same way and supplies the amended ``s`` grid.
 
 Modes
 -----
@@ -36,9 +38,12 @@ Edge-rule interpretation
 ------------------------
 The pre-registration says "append one value beyond that edge" but also quotes a
 worst case of 6x6 = 36 configs, which would require two appended values per
-parameter.  This runner implements the literal one-value step: a 4x4 base grid
-becomes at most 5x5 = 25 configs, with at most one extension per parameter and
-at most two per fold.  The discrepancy is recorded in the outputs.
+parameter.  Amendment 1 (A2) resolves this in favour of the literal one-value
+step: a 4x4 base grid becomes at most 5x5 = 25 configs, with at most one
+extension per parameter and at most two per fold.  Amendment 1 (A1) also moves
+the ``s`` grid from ``[0.25, 0.5, 1, 2]`` to ``[0.0125, 0.025, 0.05, 0.1]``,
+because the declared grid put every smoke-cell optimum at the lower edge with a
+near-diagonal kernel.  Both changes are recorded in the outputs.
 """
 from __future__ import annotations
 
@@ -64,10 +69,11 @@ from src import common, pca as pcam, stats, svm
 from src.quantum import feature_maps as fm, kernels as kn
 
 PREREG_PATH = config.RESULTS_DIR / "E9_prereg.json"
+AMENDMENT_PATH = config.RESULTS_DIR / "E9_prereg_amendment_1.json"
 PRIMARY_R, PRIMARY_SNR = config.R_PRIMARY, config.SNR_PRIMARY
 PRIMARY_LEVELS = ["original"] + [common.cond_name(m, PRIMARY_R, PRIMARY_SNR) for m in common.METHODS]
 C_GRID = list(config.C_GRID)
-S_GRID = [0.25, 0.5, 1.0, 2.0]
+S_GRID = [0.25, 0.5, 1.0, 2.0]  # declared grid; amendment 1 (A1) overrides it after verification
 G_GRID = [0.01, 0.1, 1.0, 10.0]
 SHOT_S = [1000, 10000]
 SHOT_DRAWS = 5
@@ -77,8 +83,8 @@ X11_QS = list(range(2, 13))
 EDGE_NOTE = (
     "The pre-registration's 'one value beyond that edge' step and its "
     "'6x6 = 36' worst case are inconsistent: one value gives 5x5 = 25. "
-    "This runner implements the literal one-value step, with at most one "
-    "extension per parameter and at most two per fold."
+    "Amendment 1 (A2) resolves this in favour of the literal one-value step, "
+    "with at most one extension per parameter and at most two per fold."
 )
 
 _FEATURE_CACHE: dict[str, np.ndarray] = {}
@@ -141,6 +147,43 @@ def verify_prereg() -> dict:
     if errors:
         raise SystemExit("E9 pre-registration verification failed:\n  " + "\n  ".join(errors))
     return prereg
+
+
+def verify_amendment(prereg: dict) -> tuple[dict, str]:
+    """Verify amendment 1 against the pre-registration and its tag."""
+    if not AMENDMENT_PATH.exists():
+        raise SystemExit(f"missing pre-registration amendment: {AMENDMENT_PATH}")
+    amendment = json.loads(AMENDMENT_PATH.read_text())
+    actual = sha256_file(AMENDMENT_PATH)
+    errors: list[str] = []
+    print("verifying amendment 1 ...", flush=True)
+    if amendment.get("prereg_sha256") != sha256_file(PREREG_PATH):
+        errors.append("amendment prereg_sha256 does not match results/E9_prereg.json")
+    if amendment.get("prereg_git_head") != prereg["code"]["git_head"]:
+        errors.append("amendment prereg_git_head does not match the pre-registration")
+    try:
+        tagged = hashlib.sha256(
+            _git_blob("e9-prereg-amendment-1:results/E9_prereg_amendment_1.json")).hexdigest()
+    except subprocess.CalledProcessError as exc:
+        errors.append(f"cannot read e9-prereg-amendment-1:results/E9_prereg_amendment_1.json: {exc}")
+    else:
+        if tagged != actual:
+            errors.append(f"results/E9_prereg_amendment_1.json: {actual} != tagged {tagged}")
+        print(f"  {'OK' if tagged == actual else 'MISMATCH'} e9-prereg-amendment-1 {actual}", flush=True)
+    if errors:
+        raise SystemExit("E9 amendment verification failed:\n  " + "\n  ".join(errors))
+    return amendment, actual
+
+
+def amended_s_grid(amendment: dict) -> list[float]:
+    """The s grid declared by amendment 1 (A1)."""
+    for change in amendment.get("changes", []):
+        if change.get("id") == "A1":
+            grid = [float(v) for v in change["to"]]
+            if len(grid) != 4 or sorted(grid) != grid or len(set(grid)) != 4:
+                raise SystemExit(f"amendment 1 A1 grid is not four increasing distinct values: {grid}")
+            return grid
+    raise SystemExit("amendment 1 has no A1 (s grid) change")
 
 
 # --------------------------------------------------------------------------- data
@@ -488,8 +531,9 @@ def _diag_row(K_tr, ytr, **meta):
 def run_cell(run_id: str, family: str, levels, X_by_level, y, pids, sidx, folds,
              q: int, L: int, map_name: str, model_kind: str, re_tune: bool,
              fixed_params: dict | None = None, run_rbf: bool = True,
-             diagnostics: bool = False):
+             diagnostics: bool = False, s_grid: list[float] | None = None):
     rows, tuning, oof, diag = [], [], [], []
+    s_grid = S_GRID if s_grid is None else [float(v) for v in s_grid]
     for fo in folds:
         tr, te = np.array(fo["train"]), np.array(fo["test"])
         for level in levels:
@@ -516,7 +560,7 @@ def run_cell(run_id: str, family: str, levels, X_by_level, y, pids, sidx, folds,
                 continue
 
             if re_tune:
-                best_q, _ = tune_qsvm(X, y, tr, fo["inner"], C_GRID, S_GRID, q, L, map_name)
+                best_q, _ = tune_qsvm(X, y, tr, fo["inner"], C_GRID, s_grid, q, L, map_name)
                 best_r = tune_rbf(X, y, tr, fo["inner"], C_GRID, G_GRID, q)[0] if run_rbf else None
             else:
                 best_q = fixed_params[(level, fo["repeat"], fo["fold"], "qsvm")]
@@ -819,7 +863,8 @@ def _param_lookup(tuning, run_id: str):
 
 
 # --------------------------------------------------------------------------- smoke
-def run_smoke(prereg, folds, y, pids, sidx, pool, df, img, hyper, n_jobs, fold_index=0):
+def run_smoke(prereg, amendment_sha, folds, y, pids, sidx, pool, df, img, hyper, n_jobs,
+              s_grid, fold_index=0):
     fold = [fo for fo in folds if fo["repeat"] == 0 and fo["fold"] == fold_index]
     if not fold:
         raise SystemExit(f"no repeat-0 fold {fold_index}")
@@ -838,13 +883,15 @@ def run_smoke(prereg, folds, y, pids, sidx, pool, df, img, hyper, n_jobs, fold_i
         print(f"smoke {run_id}: {levels}", flush=True)
         r, t, _, _ = run_cell(run_id, "smoke", levels, X_by_level, y, pids, sidx, fold,
                               q=8, L=L, map_name=map_name, model_kind="qsvm",
-                              re_tune=True, run_rbf=True, diagnostics=False)
+                              re_tune=True, run_rbf=True, diagnostics=False, s_grid=s_grid)
         rows += r
         tuning += t
     out = dict(mode="smoke", written_utc=datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
                runner_sha256=sha256_file(Path(__file__).resolve()),
                prereg_sha256=sha256_file(PREREG_PATH),
+               amendment_sha256=amendment_sha,
                prereg_git_head=prereg["code"]["git_head"],
+               s_grid=[float(v) for v in s_grid],
                fold=dict(repeat=0, fold=fold_index),
                n_jobs=n_jobs, rows=rows, tuning=tuning,
                edge_rule_interpretation=EDGE_NOTE,
@@ -875,6 +922,9 @@ def main():
     config.ensure_dirs()
     t0 = time.time()
     prereg = verify_prereg()
+    amendment, amendment_sha = verify_amendment(prereg)
+    s_grid = amended_s_grid(amendment)
+    print(f"amendment 1: s grid {s_grid}", flush=True)
     pool, folds = load_folds()
     df, img, msk, sub = load_pool(pool)
     y = sub.y.to_numpy().astype(int)
@@ -884,7 +934,8 @@ def main():
     print(f"cohort: {len(pool)} slices, {sub.pid.nunique()} patients, {len(folds)} folds", flush=True)
 
     if a.smoke:
-        run_smoke(prereg, folds, y, pids, sidx, pool, df, img, hyper, a.n_jobs, a.fold)
+        run_smoke(prereg, amendment_sha, folds, y, pids, sidx, pool, df, img, hyper,
+                  a.n_jobs, s_grid, a.fold)
         print(f"smoke done in {time.time() - t0:.1f}s")
         return
 
@@ -899,7 +950,7 @@ def main():
         out = Parallel(n_jobs=a.n_jobs)(
             delayed(run_cell)("primary", "primary", PRIMARY_LEVELS, X_primary, y, pids, sidx, [fo],
                               q=8, L=2, map_name="zz", model_kind="qsvm", re_tune=True,
-                              run_rbf=True, diagnostics=True)
+                              run_rbf=True, diagnostics=True, s_grid=s_grid)
             for fo in folds)
         for r, t, o, d in out:
             primary_rows += r
@@ -920,6 +971,8 @@ def main():
             written_utc=datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
             runner_sha256=sha256_file(Path(__file__).resolve()),
             prereg_sha256=sha256_file(PREREG_PATH),
+            amendment_sha256=amendment_sha,
+            s_grid=[float(v) for v in s_grid],
             prereg_git_head=prereg["code"]["git_head"],
             prereg_finalized_utc=prereg.get("finalized_utc"),
             config_hash=config.config_hash(),
@@ -944,8 +997,12 @@ def main():
         write_json(config.RESULTS_DIR / "E9_primary.json", primary)
         pd.DataFrame(primary_rows).to_csv(config.RESULTS_DIR / "E9_folds.csv", index=False)
         pd.DataFrame(primary_oof).to_csv(config.RESULTS_DIR / "E9_oof.csv", index=False)
-        write_json(config.RESULTS_DIR / "E9_tuning.json", dict(primary=primary_tuning, exploratory=[], edge_rule_interpretation=EDGE_NOTE))
-        write_json(config.RESULTS_DIR / "E9_diagnostics.json", dict(primary=primary_diag, x8=[], x11=[], x11_summary=[]))
+        write_json(config.RESULTS_DIR / "E9_tuning.json",
+                   dict(primary=primary_tuning, exploratory=[], edge_rule_interpretation=EDGE_NOTE,
+                        s_grid=[float(v) for v in s_grid], amendment_sha256=amendment_sha))
+        write_json(config.RESULTS_DIR / "E9_diagnostics.json",
+                   dict(primary=primary_diag, x8=[], x11=[], x11_summary=[],
+                        s_grid=[float(v) for v in s_grid], amendment_sha256=amendment_sha))
         print(pd.DataFrame(tests).to_string(index=False), flush=True)
         print(f"primary done in {time.time() - t0:.1f}s", flush=True)
 
@@ -979,7 +1036,8 @@ def main():
             out = Parallel(n_jobs=a.n_jobs)(
                 delayed(run_cell)(run_id, "exploratory", levels, X, y, pids, sidx, [fo],
                                   q=q, L=L, map_name=map_name, model_kind=model_kind,
-                                  re_tune=re_tune, run_rbf=run_rbf, diagnostics=diagnostics)
+                                  re_tune=re_tune, run_rbf=run_rbf, diagnostics=diagnostics,
+                                  s_grid=s_grid)
                 for fo in folds)
             for r, t, o, d in out:
                 exp_rows.extend(r); exp_tuning.extend(t); exp_oof.extend(o); exp_diag.extend(d)
@@ -1042,10 +1100,12 @@ def main():
         pd.DataFrame(all_rows).to_csv(config.RESULTS_DIR / "E9_folds.csv", index=False)
         pd.DataFrame(all_oof).to_csv(config.RESULTS_DIR / "E9_oof.csv", index=False)
         write_json(config.RESULTS_DIR / "E9_tuning.json",
-                   dict(primary=primary_tuning, exploratory=exp_tuning, edge_rule_interpretation=EDGE_NOTE))
+                   dict(primary=primary_tuning, exploratory=exp_tuning, edge_rule_interpretation=EDGE_NOTE,
+                        s_grid=[float(v) for v in s_grid], amendment_sha256=amendment_sha))
         write_json(config.RESULTS_DIR / "E9_diagnostics.json",
                    dict(primary=primary_diag, x8=d8, x11=x11_diag, x11_summary=x11_summary,
-                        edge_rule_interpretation=EDGE_NOTE))
+                        edge_rule_interpretation=EDGE_NOTE,
+                        s_grid=[float(v) for v in s_grid], amendment_sha256=amendment_sha))
         pd.DataFrame(summary).to_csv(config.RESULTS_DIR / "E9_exploratory.csv", index=False)
         print(f"exploratory done in {time.time() - t0:.1f}s", flush=True)
         print(pd.DataFrame(summary).to_string(index=False), flush=True)

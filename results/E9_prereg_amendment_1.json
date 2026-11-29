@@ -1,0 +1,50 @@
+{
+  "experiment": "E9",
+  "amendment": 1,
+  "written_utc": "2026-11-29T06:04:57Z",
+  "status": "declared before any evaluation on a primary cell (R=4, SNR=25 dB)",
+  "prereg_sha256": "75cd642c2cfe2481381b84cffbb126f8a1ee18e5870c31e1e9614363534223d6",
+  "prereg_git_head": "f514b2a85dcb342970b0a55dfa39bdcc505f0528",
+  "evidence": {
+    "file": "results/E9_smoke.json",
+    "cells": ["original", "M0_R8_SNR25", "M1_R4_SNRinf", "M2_R4_SNRinf"],
+    "fold": "repeat 0, fold 0",
+    "observation": "With the declared s grid the selected s was the lower edge in all four cells (0.25, extended to 0.125 where re-evaluation kept it). The resulting training Gram had off-diagonal mean 0.017-0.058 and stable rank 2.4-10.4, i.e. the kernel was close to diagonal and the QSVM was a weak rank-one learner.",
+    "scope": "non-primary cells only; no R=4 / 25 dB cell was evaluated"
+  },
+  "changes": [
+    {
+      "id": "A1",
+      "parameter": "s grid (quantum bandwidth)",
+      "from": [0.25, 0.5, 1.0, 2.0],
+      "to": [0.0125, 0.025, 0.05, 0.1],
+      "criterion": "label-free kernel geometry. The new grid's geometric centre (s ~ 0.035) has mean off-diagonal kernel ~0.56, and the grid spans mean off-diagonal 0.88 (nearly constant) to 0.08 (nearly orthogonal), so the inner-CV optimum can be interior. Four values, factor-2 spacing and the factor-2 edge extension are unchanged; only the location of the grid changes.",
+      "measurements": {
+        "s=0.0125": {"offdiag_mean": 0.881, "offdiag_median": 0.917, "stable_rank": 1.01},
+        "s=0.025": {"offdiag_mean": 0.637, "offdiag_median": 0.669, "stable_rank": 1.04},
+        "s=0.035": {"offdiag_mean": 0.563, "offdiag_median": 0.564, "stable_rank": 1.04},
+        "s=0.05": {"offdiag_mean": 0.421, "offdiag_median": 0.411, "stable_rank": 1.06},
+        "s=0.1": {"offdiag_mean": 0.081, "offdiag_median": 0.063, "stable_rank": 2.08}
+      },
+      "note": "Measured on the `original` features of the fold-0 training set. M1/M2 match these values to three decimals; M0 differs by at most 0.06 in mean off-diagonal. The smoke inner-CV accuracies are recorded in results/E9_smoke.json but were not used to choose the grid."
+    },
+    {
+      "id": "A2",
+      "parameter": "edge rule",
+      "from": "'append one value beyond that edge' plus 'worst case 6x6 = 36'",
+      "resolution": "literal one-value step: at most one appended value per parameter and at most two per fold; worst case 5x5 = 25 configurations",
+      "why": "the two statements are inconsistent; 6x6 would require two appended values per parameter. The runner has always implemented the one-value step."
+    }
+  ],
+  "unchanged": [
+    "primary levels (original, M0/M1/M2 at R=4, SNR=25 dB)",
+    "q=8, L=2, ZZ map, kernel K = |<phi(x)|phi(x')>|^2",
+    "C grid [0.1, 1, 10, 100]",
+    "RBF control grid g = [0.01, 0.1, 1, 10], gamma = g / (k Var(Z_train))",
+    "four primary tests, Holm correction, Nadeau-Bengio t-test, patient-clustered bootstrap",
+    "decision rule (Holm p < 0.05 AND CI excludes 0; exactly one gate -> inconclusive)",
+    "MDE at alpha = 0.05 and alpha = 0.05/4",
+    "X1-X8 and X11, except that they share the amended s grid"
+  ],
+  "note": "Appended, not an in-place edit of results/E9_prereg.json. The original pre-registration and its tag e9-prereg are unchanged."
+}

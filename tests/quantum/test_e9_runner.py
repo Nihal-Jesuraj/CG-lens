@@ -4,7 +4,15 @@ import math
 import numpy as np
 from scipy import stats as sps
 
-from experiments.e9_qsvm import _argbest, _edge_value, _mde, _means, _shot_noise_cross, level_spec
+from experiments.e9_qsvm import (
+    _argbest,
+    _edge_value,
+    _mde,
+    _means,
+    _shot_noise_cross,
+    amended_s_grid,
+    level_spec,
+)
 
 
 def test_level_spec_round_trip():
@@ -49,3 +57,22 @@ def test_mde_matches_the_declared_formula():
     for alpha in (0.05, 0.0125):
         manual = (sps.t.ppf(1.0 - alpha / 2.0, J - 1) + sps.t.ppf(0.80, J - 1)) * math.sqrt(factor * s_d ** 2)
         assert abs(_mde(d, n_train, n_test, alpha) - manual) <= 1e-12
+
+
+def test_amended_s_grid_reads_the_a1_change():
+    amendment = {"changes": [{"id": "A2"}, {"id": "A1", "to": [0.0125, 0.025, 0.05, 0.1]}]}
+    assert amended_s_grid(amendment) == [0.0125, 0.025, 0.05, 0.1]
+
+
+def test_amended_s_grid_rejects_missing_or_unsorted_grid():
+    for amendment in (
+        {"changes": [{"id": "A2"}]},
+        {"changes": [{"id": "A1", "to": [0.1, 0.05, 0.025, 0.0125]}]},
+        {"changes": [{"id": "A1", "to": [0.05, 0.05, 0.1, 0.2]}]},
+    ):
+        try:
+            amended_s_grid(amendment)
+        except SystemExit:
+            pass
+        else:
+            raise AssertionError(f"expected SystemExit for {amendment}")
