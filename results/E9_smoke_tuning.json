@@ -10,12 +10,12 @@
     "repeat": 0,
     "fold": 0,
     "re_tune": true,
-    "C": 0.1,
-    "s": 0.125,
-    "score": 0.5910307528728581,
-    "edge_hit": true,
-    "extensions": 1,
-    "still_at_edge": true,
+    "C": 1.0,
+    "s": 0.025,
+    "score": 0.6395541958041958,
+    "edge_hit": false,
+    "extensions": 0,
+    "still_at_edge": false,
     "grid_C": [
       0.1,
       1.0,
@@ -23,13 +23,12 @@
       100.0
     ],
     "grid_P": [
-      0.125,
-      0.25,
-      0.5,
-      1.0,
-      2.0
+      0.0125,
+      0.025,
+      0.05,
+      0.1
     ],
-    "n_evaluated": 20
+    "n_evaluated": 16
   },
   {
     "run_id": "smoke_X5",
@@ -74,26 +73,27 @@
     "repeat": 0,
     "fold": 0,
     "re_tune": true,
-    "C": 1.0,
-    "s": 0.25,
-    "score": 0.6105177534453851,
+    "C": 100.0,
+    "s": 0.0125,
+    "score": 0.6614441479573058,
     "edge_hit": true,
-    "extensions": 1,
+    "extensions": 2,
     "still_at_edge": false,
     "grid_C": [
       0.1,
       1.0,
       10.0,
-      100.0
+      100.0,
+      1000.0
     ],
     "grid_P": [
-      0.125,
-      0.25,
-      0.5,
-      1.0,
-      2.0
+      0.00625,
+      0.0125,
+      0.025,
+      0.05,
+      0.1
     ],
-    "n_evaluated": 20
+    "n_evaluated": 25
   },
   {
     "run_id": "smoke_X5",
@@ -138,9 +138,9 @@
     "repeat": 0,
     "fold": 0,
     "re_tune": true,
-    "C": 0.1,
-    "s": 0.125,
-    "score": 0.5920724195395248,
+    "C": 1000.0,
+    "s": 0.0125,
+    "score": 0.6310841205578047,
     "edge_hit": true,
     "extensions": 1,
     "still_at_edge": true,
@@ -148,14 +148,14 @@
       0.1,
       1.0,
       10.0,
-      100.0
+      100.0,
+      1000.0
     ],
     "grid_P": [
-      0.125,
-      0.25,
-      0.5,
-      1.0,
-      2.0
+      0.0125,
+      0.025,
+      0.05,
+      0.1
     ],
     "n_evaluated": 20
   },
@@ -202,27 +202,25 @@
     "repeat": 0,
     "fold": 0,
     "re_tune": true,
-    "C": 0.01,
-    "s": 0.125,
-    "score": 0.5962390862061915,
-    "edge_hit": true,
-    "extensions": 2,
-    "still_at_edge": true,
+    "C": 1.0,
+    "s": 0.025,
+    "score": 0.6395541958041958,
+    "edge_hit": false,
+    "extensions": 0,
+    "still_at_edge": false,
     "grid_C": [
-      0.01,
       0.1,
       1.0,
       10.0,
       100.0
     ],
     "grid_P": [
-      0.125,
-      0.25,
-      0.5,
-      1.0,
-      2.0
+      0.0125,
+      0.025,
+      0.05,
+      0.1
     ],
-    "n_evaluated": 25
+    "n_evaluated": 16
   },
   {
     "run_id": "smoke_X6",

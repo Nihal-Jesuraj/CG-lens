@@ -1,9 +1,16 @@
 {
   "mode": "smoke",
-  "written_utc": "2026-11-29T05:08:49Z",
-  "runner_sha256": "ee1e2e80830926f896b032921aa8c56f254763d15f29867225f5ee8070c398a0",
+  "written_utc": "2026-11-29T06:06:45Z",
+  "runner_sha256": "b8292416b311719615729238e650ccd3da8da42dff8842cc53a2f342fc23d134",
   "prereg_sha256": "75cd642c2cfe2481381b84cffbb126f8a1ee18e5870c31e1e9614363534223d6",
+  "amendment_sha256": "e0055e235d3a3756c06ae252337ea3b3afe78c1d08b99913b71c2f4bc9d349d6",
   "prereg_git_head": "f514b2a85dcb342970b0a55dfa39bdcc505f0528",
+  "s_grid": [
+    0.0125,
+    0.025,
+    0.05,
+    0.1
+  ],
   "fold": {
     "repeat": 0,
     "fold": 0
@@ -22,20 +29,20 @@
       "fold": 0,
       "n_train": 233,
       "n_test": 61,
-      "C": 0.1,
-      "s": 0.125,
+      "C": 1.0,
+      "s": 0.025,
       "g": null,
       "pca_var_retained": 0.41634196948487723,
       "status": "ok",
-      "balanced_accuracy": 0.6341594827586207,
-      "macro_f1": 0.6077718758736371,
-      "sensitivity": 0.40625,
-      "specificity": 0.8620689655172413,
-      "auc": 0.6702586206896551,
-      "tp": 13,
-      "fp": 4,
-      "fn": 19,
-      "tn": 25
+      "balanced_accuracy": 0.5457974137931034,
+      "macro_f1": 0.5246753246753246,
+      "sensitivity": 0.78125,
+      "specificity": 0.3103448275862069,
+      "auc": 0.699353448275862,
+      "tp": 25,
+      "fp": 20,
+      "fn": 7,
+      "tn": 9
     },
     {
       "run_id": "smoke_X5",
@@ -76,20 +83,20 @@
       "fold": 0,
       "n_train": 233,
       "n_test": 61,
-      "C": 1.0,
-      "s": 0.25,
+      "C": 100.0,
+      "s": 0.0125,
       "g": null,
       "pca_var_retained": 0.4508380015825957,
       "status": "ok",
-      "balanced_accuracy": 0.6476293103448276,
-      "macro_f1": 0.6418786692759295,
-      "sensitivity": 0.8125,
-      "specificity": 0.4827586206896552,
-      "auc": 0.7252155172413793,
-      "tp": 26,
-      "fp": 15,
-      "fn": 6,
-      "tn": 14
+      "balanced_accuracy": 0.6287715517241379,
+      "macro_f1": 0.6161327231121281,
+      "sensitivity": 0.84375,
+      "specificity": 0.41379310344827586,
+      "auc": 0.7618534482758621,
+      "tp": 27,
+      "fp": 17,
+      "fn": 5,
+      "tn": 12
     },
     {
       "run_id": "smoke_X5",
@@ -130,20 +137,20 @@
       "fold": 0,
       "n_train": 233,
       "n_test": 61,
-      "C": 0.1,
-      "s": 0.125,
+      "C": 1000.0,
+      "s": 0.0125,
       "g": null,
       "pca_var_retained": 0.42207359820150414,
       "status": "ok",
-      "balanced_accuracy": 0.6341594827586207,
-      "macro_f1": 0.6077718758736371,
-      "sensitivity": 0.40625,
-      "specificity": 0.8620689655172413,
-      "auc": 0.6778017241379309,
-      "tp": 13,
-      "fp": 4,
-      "fn": 19,
-      "tn": 25
+      "balanced_accuracy": 0.6616379310344828,
+      "macro_f1": 0.6510297482837528,
+      "sensitivity": 0.875,
+      "specificity": 0.4482758620689655,
+      "auc": 0.7661637931034482,
+      "tp": 28,
+      "fp": 16,
+      "fn": 4,
+      "tn": 13
     },
     {
       "run_id": "smoke_X6",
@@ -184,20 +191,20 @@
       "fold": 0,
       "n_train": 233,
       "n_test": 61,
-      "C": 0.01,
-      "s": 0.125,
+      "C": 1.0,
+      "s": 0.025,
       "g": null,
       "pca_var_retained": 0.41919432164722836,
       "status": "ok",
-      "balanced_accuracy": 0.6341594827586207,
-      "macro_f1": 0.6077718758736371,
-      "sensitivity": 0.40625,
-      "specificity": 0.8620689655172413,
-      "auc": 0.6756465517241378,
-      "tp": 13,
-      "fp": 4,
-      "fn": 19,
-      "tn": 25
+      "balanced_accuracy": 0.5457974137931034,
+      "macro_f1": 0.5246753246753246,
+      "sensitivity": 0.78125,
+      "specificity": 0.3103448275862069,
+      "auc": 0.7004310344827585,
+      "tp": 25,
+      "fp": 20,
+      "fn": 7,
+      "tn": 9
     },
     {
       "run_id": "smoke_X6",
@@ -239,12 +246,12 @@
       "repeat": 0,
       "fold": 0,
       "re_tune": true,
-      "C": 0.1,
-      "s": 0.125,
-      "score": 0.5910307528728581,
-      "edge_hit": true,
-      "extensions": 1,
-      "still_at_edge": true,
+      "C": 1.0,
+      "s": 0.025,
+      "score": 0.6395541958041958,
+      "edge_hit": false,
+      "extensions": 0,
+      "still_at_edge": false,
       "grid_C": [
         0.1,
         1.0,
@@ -252,13 +259,12 @@
         100.0
       ],
       "grid_P": [
-        0.125,
-        0.25,
-        0.5,
-        1.0,
-        2.0
+        0.0125,
+        0.025,
+        0.05,
+        0.1
       ],
-      "n_evaluated": 20
+      "n_evaluated": 16
     },
     {
       "run_id": "smoke_X5",
@@ -303,26 +309,27 @@
       "repeat": 0,
       "fold": 0,
       "re_tune": true,
-      "C": 1.0,
-      "s": 0.25,
-      "score": 0.6105177534453851,
+      "C": 100.0,
+      "s": 0.0125,
+      "score": 0.6614441479573058,
       "edge_hit": true,
-      "extensions": 1,
+      "extensions": 2,
       "still_at_edge": false,
       "grid_C": [
         0.1,
         1.0,
         10.0,
-        100.0
+        100.0,
+        1000.0
       ],
       "grid_P": [
-        0.125,
-        0.25,
-        0.5,
-        1.0,
-        2.0
+        0.00625,
+        0.0125,
+        0.025,
+        0.05,
+        0.1
       ],
-      "n_evaluated": 20
+      "n_evaluated": 25
     },
     {
       "run_id": "smoke_X5",
@@ -367,9 +374,9 @@
       "repeat": 0,
       "fold": 0,
       "re_tune": true,
-      "C": 0.1,
-      "s": 0.125,
-      "score": 0.5920724195395248,
+      "C": 1000.0,
+      "s": 0.0125,
+      "score": 0.6310841205578047,
       "edge_hit": true,
       "extensions": 1,
       "still_at_edge": true,
@@ -377,14 +384,14 @@
         0.1,
         1.0,
         10.0,
-        100.0
+        100.0,
+        1000.0
       ],
       "grid_P": [
-        0.125,
-        0.25,
-        0.5,
-        1.0,
-        2.0
+        0.0125,
+        0.025,
+        0.05,
+        0.1
       ],
       "n_evaluated": 20
     },
@@ -431,27 +438,25 @@
       "repeat": 0,
       "fold": 0,
       "re_tune": true,
-      "C": 0.01,
-      "s": 0.125,
-      "score": 0.5962390862061915,
-      "edge_hit": true,
-      "extensions": 2,
-      "still_at_edge": true,
+      "C": 1.0,
+      "s": 0.025,
+      "score": 0.6395541958041958,
+      "edge_hit": false,
+      "extensions": 0,
+      "still_at_edge": false,
       "grid_C": [
-        0.01,
         0.1,
         1.0,
         10.0,
         100.0
       ],
       "grid_P": [
-        0.125,
-        0.25,
-        0.5,
-        1.0,
-        2.0
+        0.0125,
+        0.025,
+        0.05,
+        0.1
       ],
-      "n_evaluated": 25
+      "n_evaluated": 16
     },
     {
       "run_id": "smoke_X6",
@@ -486,6 +491,6 @@
       "n_evaluated": 20
     }
   ],
-  "edge_rule_interpretation": "The pre-registration's 'one value beyond that edge' step and its '6x6 = 36' worst case are inconsistent: one value gives 5x5 = 25. This runner implements the literal one-value step, with at most one extension per parameter and at most two per fold.",
+  "edge_rule_interpretation": "The pre-registration's 'one value beyond that edge' step and its '6x6 = 36' worst case are inconsistent: one value gives 5x5 = 25. Amendment 1 (A2) resolves this in favour of the literal one-value step, with at most one extension per parameter and at most two per fold.",
   "note": "non-primary cells only; no primary analysis is computed"
 }
