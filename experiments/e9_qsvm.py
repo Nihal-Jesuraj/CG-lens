@@ -651,9 +651,10 @@ def run_protocol_b(levels, X_by_level, y, pids, sidx, folds, q, L, map_name, pri
                                     level=level, model=model, repeat=fo["repeat"], fold=fo["fold"],
                                     slice_index=int(sidx[s]), pid=pids[s], y_true=int(y[s]),
                                     decision=float(d), pred=1 if np.isfinite(d) and d >= 0 else (-1 if np.isfinite(d) else np.nan)))
-                tuning.append(dict(**rec, run_id="X7", family="exploratory", q=q, L=L, map=map_name,
-                                   level=level, model=model, repeat=fo["repeat"], fold=fo["fold"],
-                                   re_tune=False, protocol="B"))
+                tuning.append({**rec, "run_id": "X7", "family": "exploratory", "q": q, "L": L,
+                               "map": map_name, "level": level, "model": model,
+                               "repeat": fo["repeat"], "fold": fo["fold"],
+                               "re_tune": False, "protocol": "B"})
     return rows, tuning, oof
 
 

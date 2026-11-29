@@ -12,6 +12,7 @@ from experiments.e9_qsvm import (
     _shot_noise_cross,
     amended_s_grid,
     level_spec,
+    run_protocol_b,
 )
 
 
@@ -76,3 +77,20 @@ def test_amended_s_grid_rejects_missing_or_unsorted_grid():
             pass
         else:
             raise AssertionError(f"expected SystemExit for {amendment}")
+
+
+def test_protocol_b_tuning_rows_override_the_primary_run_id():
+    rng = np.random.default_rng(0)
+    n = 30
+    X = rng.normal(size=(n, 16))
+    y = np.array([1, -1] * (n // 2))
+    pids = np.array([f"p{i // 2}" for i in range(n)])
+    fold = {"repeat": 0, "fold": 0, "train": list(range(20)), "test": list(range(20, 30)),
+            "inner": [(np.arange(14), np.arange(14, 20))]}
+    params = {("original", 0, 0, "qsvm"): {"C": 1.0, "s": 0.05, "g": np.nan},
+              ("original", 0, 0, "rbf"): {"C": 1.0, "s": np.nan, "g": 1.0}}
+    rows, tuning, oof = run_protocol_b(["original"], {"original": X}, y, pids, np.arange(n),
+                                       [fold], 8, 2, "zz", params)
+    assert rows and tuning and oof
+    assert {r["run_id"] for r in tuning} == {"X7"}
+    assert {r["protocol"] for r in tuning} == {"B"}

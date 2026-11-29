@@ -1,0 +1,228 @@
+{
+  "experiment": "E9",
+  "mode": "primary",
+  "written_utc": "2026-11-29T06:07:14Z",
+  "runner_sha256": "b8292416b311719615729238e650ccd3da8da42dff8842cc53a2f342fc23d134",
+  "prereg_sha256": "75cd642c2cfe2481381b84cffbb126f8a1ee18e5870c31e1e9614363534223d6",
+  "amendment_sha256": "e0055e235d3a3756c06ae252337ea3b3afe78c1d08b99913b71c2f4bc9d349d6",
+  "s_grid": [
+    0.0125,
+    0.025,
+    0.05,
+    0.1
+  ],
+  "prereg_git_head": "f514b2a85dcb342970b0a55dfa39bdcc505f0528",
+  "prereg_finalized_utc": "2026-11-28T09:08:55Z",
+  "config_hash": "d7cdfb2a1be7b78ab2e30376d9621a530cf711d2ec2e572c9b02c27b2de0e8f5",
+  "cohort": {
+    "n_slices": 294,
+    "n_patients": 150,
+    "slices_by_label": {
+      "-1": 138,
+      "1": 156
+    },
+    "patients_by_label": {
+      "-1": 72,
+      "1": 78
+    }
+  },
+  "folds": {
+    "J": 15,
+    "outer": 5,
+    "repeats": 3,
+    "inner": 3,
+    "mean_n_train": 235.2,
+    "mean_n_test": 58.8,
+    "n_test_over_n_train": 0.25
+  },
+  "primary_family": {
+    "tests": [
+      {
+        "id": 0,
+        "level": "original",
+        "metric": "balanced_accuracy",
+        "mean_diff_folds": -0.004435807690794184,
+        "t": -0.10409993198583338,
+        "df": 14,
+        "p_nb": 0.9185666639219093,
+        "J": 15,
+        "J_used": 15,
+        "n_failed": 0,
+        "boot_point": -0.00459866220735794,
+        "ci_lo": -0.03081433581229919,
+        "ci_hi": 0.02145746114305121,
+        "n_patients": 150,
+        "mde_alpha_0_05": 0.12838034671585258,
+        "mde_alpha_0_0125": 0.1590265286185684,
+        "p_holm": 1.0,
+        "claim": "not significant"
+      },
+      {
+        "id": 1,
+        "level": "M0_R4_SNR25",
+        "metric": "balanced_accuracy",
+        "mean_diff_folds": -0.013948343798664957,
+        "t": -0.35387806103268105,
+        "df": 14,
+        "p_nb": 0.7287030526817793,
+        "J": 15,
+        "J_used": 15,
+        "n_failed": 0,
+        "boot_point": -0.011891490152359685,
+        "ci_lo": -0.03652344718741592,
+        "ci_hi": 0.01307478063009226,
+        "n_patients": 150,
+        "mde_alpha_0_05": 0.11875319002389965,
+        "mde_alpha_0_0125": 0.14710123515774892,
+        "p_holm": 1.0,
+        "claim": "not significant"
+      },
+      {
+        "id": 2,
+        "level": "M1_R4_SNR25",
+        "metric": "balanced_accuracy",
+        "mean_diff_folds": -0.00944633899831667,
+        "t": -0.20897630169772144,
+        "df": 14,
+        "p_nb": 0.8374768332008755,
+        "J": 15,
+        "J_used": 15,
+        "n_failed": 0,
+        "boot_point": -0.007246376811594235,
+        "ci_lo": -0.036976391343720154,
+        "ci_hi": 0.02270225845355635,
+        "n_patients": 150,
+        "mde_alpha_0_05": 0.13618923120770085,
+        "mde_alpha_0_0125": 0.16869950290855495,
+        "p_holm": 1.0,
+        "claim": "not significant"
+      },
+      {
+        "id": 3,
+        "level": "M2_R4_SNR25",
+        "metric": "balanced_accuracy",
+        "mean_diff_folds": -0.015134767218607648,
+        "t": -0.30989805326154646,
+        "df": 14,
+        "p_nb": 0.7612033625149013,
+        "J": 15,
+        "J_used": 15,
+        "n_failed": 0,
+        "boot_point": -0.012356001486436341,
+        "ci_lo": -0.041776467436289724,
+        "ci_hi": 0.017079316759682127,
+        "n_patients": 150,
+        "mde_alpha_0_05": 0.14714082204504164,
+        "mde_alpha_0_0125": 0.18226539144418838,
+        "p_holm": 1.0,
+        "claim": "not significant"
+      }
+    ],
+    "n_tests": 4,
+    "alpha": 0.05,
+    "multiplicity": "Holm-Bonferroni over the four primary p-values",
+    "significance_rule": "Holm p < 0.05 AND patient-clustered bootstrap 95% CI excludes 0; exactly one gate -> inconclusive"
+  },
+  "cell_table": [
+    {
+      "level": "original",
+      "model": "qsvm",
+      "n_folds": 15,
+      "mean_ba": 0.6116303680230321,
+      "sd_ba": 0.07533839654687836,
+      "ci_lo": 0.5620533367599968,
+      "ci_hi": 0.6652225423873086,
+      "n_patients": 150
+    },
+    {
+      "level": "original",
+      "model": "rbf",
+      "n_folds": 15,
+      "mean_ba": 0.6160661757138262,
+      "sd_ba": 0.07058871922502603,
+      "ci_lo": 0.5636930584336718,
+      "ci_hi": 0.6706741066831428,
+      "n_patients": 150
+    },
+    {
+      "level": "M0_R4_SNR25",
+      "model": "qsvm",
+      "n_folds": 15,
+      "mean_ba": 0.6173937406625878,
+      "sd_ba": 0.0826204870754845,
+      "ci_lo": 0.5686498576410116,
+      "ci_hi": 0.673055784705834,
+      "n_patients": 150
+    },
+    {
+      "level": "M0_R4_SNR25",
+      "model": "rbf",
+      "n_folds": 15,
+      "mean_ba": 0.6313420844612528,
+      "sd_ba": 0.07876148734304185,
+      "ci_lo": 0.5801872777404139,
+      "ci_hi": 0.6864659554088204,
+      "n_patients": 150
+    },
+    {
+      "level": "M1_R4_SNR25",
+      "model": "qsvm",
+      "n_folds": 15,
+      "mean_ba": 0.6076258714459357,
+      "sd_ba": 0.07549903220841392,
+      "ci_lo": 0.5620754074924399,
+      "ci_hi": 0.6614884285166571,
+      "n_patients": 150
+    },
+    {
+      "level": "M1_R4_SNR25",
+      "model": "rbf",
+      "n_folds": 15,
+      "mean_ba": 0.6170722104442525,
+      "sd_ba": 0.07325527148043802,
+      "ci_lo": 0.5648781255976286,
+      "ci_hi": 0.6717147295321637,
+      "n_patients": 150
+    },
+    {
+      "level": "M2_R4_SNR25",
+      "model": "qsvm",
+      "n_folds": 15,
+      "mean_ba": 0.6094541015885675,
+      "sd_ba": 0.07116350835633417,
+      "ci_lo": 0.5642843300110741,
+      "ci_hi": 0.6611020934320695,
+      "n_patients": 150
+    },
+    {
+      "level": "M2_R4_SNR25",
+      "model": "rbf",
+      "n_folds": 15,
+      "mean_ba": 0.6245888688071752,
+      "sd_ba": 0.0751099967832703,
+      "ci_lo": 0.5715670292753159,
+      "ci_hi": 0.6790284346846845,
+      "n_patients": 150
+    }
+  ],
+  "tuning_summary": {
+    "n_qsvm_edge_hits": 41,
+    "n_rbf_edge_hits": 36,
+    "n_still_at_edge": 34,
+    "n_extensions": 97
+  },
+  "edge_rule_interpretation": "The pre-registration's 'one value beyond that edge' step and its '6x6 = 36' worst case are inconsistent: one value gives 5x5 = 25. Amendment 1 (A2) resolves this in favour of the literal one-value step, with at most one extension per parameter and at most two per fold.",
+  "outputs": {
+    "primary": "results/E9_primary.json",
+    "folds": "results/E9_folds.csv",
+    "tuning": "results/E9_tuning.json",
+    "diagnostics": "results/E9_diagnostics.json",
+    "exploratory": "results/E9_exploratory.csv",
+    "oof": "results/E9_oof.csv"
+  },
+  "notes": [
+    "No quantum speedup is claimed; all kernels are exact classical statevector simulations.",
+    "The bootstrap resamples patients, not slices; B=10000; seeds SeedSequence([2026,41,test_id]).",
+    "MDE values are post hoc sensitivity descriptions and do not enter the decision rule."
+  ]
+}
