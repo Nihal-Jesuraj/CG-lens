@@ -120,6 +120,9 @@ Cheng \etal\ released a T1-weighted contrast-enhanced brain-tumor dataset of 3{,
 \subsection{Inverse Crimes and Statistical Validation}
 Kaipio and Somersalo warned that generating synthetic data with the same discrete model later used for inversion gives over-optimistic results \cite{kaipio}. Shimron \etal\ showed that processing public MRI data in this way can bias machine-learning conclusions \cite{shimron}. We state this limitation explicitly and quantify it with a finer-grid experiment. For inference, we use the Nadeau--Bengio corrected resampled $t$-test, which accounts for overlapping training sets in repeated cross-validation \cite{nadeau}, together with Holm's step-down correction \cite{holm}. Image quality is measured by PSNR, NMSE and the structural similarity index \cite{wang}.
 
+\subsection{Quantum Kernels and Quantum Linear Solvers}
+Quantum kernel methods encode a classical vector into a quantum state $|\phi(x)\rangle=U(x)|0\ldots0\rangle$ and use the overlap $K(x,x')=|\langle\phi(x)|\phi(x')\rangle|^{2}$ inside an otherwise classical SVM \cite{havlicek,schuld}. The map is fixed before any label is seen, so the kernel is a feature-space inner product rather than a trained circuit, and a known failure mode is that the overlap concentrates as the number of qubits grows \cite{huang}. On the reconstruction side, the quantum Fourier transform implements the discrete transform in $O(\log N)$ gates up to approximation \cite{coppersmith,nielsen}, and the Harrow--Hassidim--Lloyd (HHL) algorithm solves $Ax=b$ in $O(\kappa^{2}\log N/\varepsilon)$ under sparse-access and state-preparation assumptions, later improved to polylogarithmic dependence on $1/\varepsilon$ \cite{hhl,childs}. The caveat is readout: returning a classical image needs $O(N^{2})$ samples, and loading an arbitrary image needs $O(N^{2})$ gates or a QRAM \cite{aaronson,kerenidis}. We therefore treat both subroutines as cost models to be checked, not as speedups.
+
 \subsection{Research Gap}
 Prior work studies reconstruction fidelity, SVM training and leakage control largely in isolation. This project combines them in one verified pipeline: every core algorithm is hand-written and checked against a library or exact reference, and the fidelity-to-diagnosis question is answered with patient-disjoint folds, pre-declared test families and clustered confidence intervals.
 
@@ -219,6 +222,33 @@ PCA centres the training matrix, computes the economy SVD $X_c=U\Sigma V^{T}$, a
 \end{equation}
 ROI-NMSE is the same ratio restricted to tumor-mask pixels. The classification metric is balanced accuracy, the mean of sensitivity and specificity.
 
+\subsection{Quantum Feature Map and Kernel}\label{sec:qkernel}
+Let $z\in\mathbb{R}^{q}$ be the $q$ leading PCA scores of one slice, scaled per feature to $[0,1]$ with the minimum and maximum of the training fold only. With a bandwidth $s$ playing the role of $\gamma$, the angles are $\theta_i=\pi s\,z_i\in[0,\pi s]$, and the IQP (ZZ) map of Havl\'i\v{c}ek \etal\ is
+\begin{equation}
+\begin{split}
+D(\theta)&=\exp\!\Big(i\Big[\textstyle\sum_i\theta_iZ_i+\sum_{i<j}(\pi-\theta_i)(\pi-\theta_j)Z_iZ_j\Big]\Big),\\
+|\phi(z)\rangle&=U(\theta)|0^{q}\rangle,\qquad U(\theta)=[D(\theta)H^{\otimes q}]^{L},
+\end{split}
+\end{equation}
+with $q=8$ and $L=2$ in the primary family. The kernel is the squared overlap
+\begin{equation}
+K(z,z')=|\langle\phi(z)|\phi(z')\rangle|^{2}=\big|[\Phi\Phi^{H}]_{zz'}\big|^{2},
+\end{equation}
+where $\Phi$ is the matrix whose rows are $\langle\phi(z)|$. Squaring entrywise is a Schur product, so $K$ is positive semidefinite by construction, $K(z,z)=1$ and $0\le K(z,z')\le1$. The product-state ablation drops the $Z_iZ_j$ term and uses $U=\bigotimes_iR_y(\theta_i)$, which factorises the overlap into a product of cosines.
+
+\subsection{Depolarizing Invariance}\label{sec:p1}
+For $K_p=(1-p)K+(p/2^{q})\mathbf{1}\mathbf{1}^{T}$ and any $C>0$, the SVM trained on $K_p$ with box $C$ and the SVM trained on $K$ with box $(1-p)C$ have the same decision function. On $y^{T}\alpha=0$ the rank-one term contributes $(p/2^{q})(y^{T}\alpha)^{2}=0$, so the dual is $D_p(\alpha)=\mathbf{1}^{T}\alpha-\tfrac{1-p}{2}\alpha^{T}Q\alpha$; the substitution $\alpha=\beta/(1-p)$ maps the box onto $0\le\beta\le(1-p)C$ and rescales the dual by $1/(1-p)$, and the KKT conditions carry the same factor into the bias, leaving $f(x)=\sum_i\beta_iy_iK(x,x_i)+b$. A depolarizing channel is therefore exactly a rescaling of $C$ and needs no separate fits; the implementation caveat is that the dual QP adds a small ridge, which breaks the identity at $O(\text{ridge})$.
+
+\subsection{Quantum Fourier Transform and Postselection}\label{sec:qft}
+Write the two-dimensional DFT as $F$ with $(F)_{jk}=N^{-1/2}e^{+2\pi ijk/N}$, so that $F$ is unitary and $F^{\dagger}$ is \texttt{numpy.fft.fft2} with \texttt{norm="ortho"}. With $S$ the diagonal $0/1$ sampling matrix and $A=SF$, the masked data are $Ax$ and the state prepared by amplitude encoding is $|Ax\rangle=Ax/\|Ax\|$. The probability that the postselection succeeds is, by Parseval,
+\begin{equation}
+\frac{\|Ax\|^{2}}{\|x\|^{2}}=\frac{\sum_{k\in\mathcal{S}}|(Fx)_k|^{2}}{\sum_k|(Fx)_k|^{2}} .
+\end{equation}
+The gate-level QFT uses one Hadamard and $n-j-1$ controlled phases per qubit $j$, plus $n/2$ swaps, i.e.\ $n+n(n-1)/2+n/2=31$ gates for $n=7$; the separable $128\times128$ transform is two such circuits, 62 gates on 14 qubits.
+
+\subsection{HHL versus Conjugate Gradient}\label{sec:hhl}
+For the Tikhonov system $H=A^{H}A+\lambda D^{T}WD$, CG needs $O(\sqrt{\kappa}\log(1/\varepsilon))$ iterations of an $O(N\log N)$ matvec, with $\kappa=\lambda_{\max}(H)/\lambda_{\min}(H)$. HHL needs $O(\kappa^{2}\log N/\varepsilon)$ gates plus state preparation and readout. Since $\kappa$ grows without bound as $\lambda\to0$ (Section~\ref{sec:results-cg} measures $17.9$ to $4019.5$), the two scalings separate quickly; Section~\ref{sec:e11} prices that separation on the committed numbers.
+
 \subsection{Statistical Inference}
 Fold-level $p$-values use the Nadeau--Bengio correction for $J=15$ repeated-fold differences $d_j$:
 \begin{equation}
@@ -309,9 +339,19 @@ E3 & IRLS vs.\ exact TV & 10 slices, $16\times16$\\
 E4 & Fidelity to diagnosis & 150 patients, 294 slices\\
 E5 & SVM solver scaling & $n\le1500$\\
 E8 & Inverse-crime check & 40 patients, $256\to128$\\
+E9 & Quantum-kernel SVM & 150 patients, 294 slices\\
+E10 & QFT and postselection & 294 slices, 14 qubits\\
+E11 & HHL cost model & $4\times4$ toy, two grids\\
 \bottomrule
 \end{tabular}
 \end{table}
+
+\subsection{Quantum Extensions (E9--E11)}\label{sec:qmethod}
+\textbf{E9.} The quantum-kernel classifier uses the same 15 patient-disjoint outer folds and the same four levels as E4 (original, M0, M1, M2 at $R=4$, 25\,dB). Features are the $q=8$ leading PCA scores, with PCA and the min--max angle scaler fitted on the training fold only; test scores are projected with the training basis and never clipped. The kernel is $K(z,z')=|\langle\phi(z)|\phi(z')\rangle|^{2}$ from Section~\ref{sec:qkernel}, evaluated exactly by classical statevector arithmetic, and the classifier is the same dual QP with class-balanced $C_i$. Both $C\in\{0.1,1,10,100\}$ and $s\in\{0.0125,0.025,0.05,0.1\}$ are tuned by inner 3-fold cross-validation on the training folds, with one appended value beyond a grid edge, at most one extension per parameter and at most two per fold. The primary family contains four paired tests, QSVM minus RBF-SVM on the \emph{identical} $q=8$ features, one per level, with the Nadeau--Bengio corrected $t$-test, Holm correction, patient-clustered bootstrap intervals and an MDE at $\alpha=0.05$ and $\alpha=0.05/4$. The plan and one amendment were committed and tagged before any primary cell was evaluated, and the runner refuses to start on any pinned code hash, data hash or tagged-plan mismatch. Eleven exploratory runs (X1--X8, X10, X11, with X9 withdrawn in favour of Section~\ref{sec:p1}) re-tune every changed feature space over the same budget and are reported with descriptive intervals only.
+
+\textbf{E10.} The gate-level QFT is checked against the explicit DFT matrix and against \texttt{numpy.fft.fft2} with orthonormal scaling, and the postselection probability is computed on all 294 cohort slices with the same masks as E1. A shots experiment estimates the retained $k$-space amplitudes from multinomial counts; phases and the image norm are taken from the exact state, which is stated as an oracle assumption.
+
+\textbf{E11.} The cost comparison uses the committed condition numbers and CG iteration counts, and the HHL claim is checked on a $4\times4$ system with a seven-to-eleven-qubit exact simulation. No quantum hardware is used and no speedup is claimed.
 
 \subsection{Implementation Details}
 All code is Python with \texttt{float64} arrays and one \texttt{config.py} (global seed 2026). Runs used an Apple M1 Pro (10 cores), Python 3.13.9, NumPy 2.3.5, SciPy 1.16.3, scikit-learn 1.7.2 and CVXOPT 1.3.3. Every reconstruction is cached under a SHA-256 key of its settings, wall-clock timing is measured in a serial pass, and a manifest records the hash of every output. The projected serial cost of tuning, E1 and E4 reconstruction was 1.5 hours, well under the 8-hour budget. Library solvers are used only as references, while CG, IRLS, PCA, both SVMs, the dHash detector and the statistics module are written by the authors.
@@ -385,7 +425,7 @@ ROI-NMSE & M2 $-$ M1 & $-1.12\times10^{-3}$ & $[-1.64\times10^{-3},\ -6.1\times1
 
 The M1 gain is statistically detectable but practically negligible (0.015\,dB), whereas the M2 gain is both significant and sizeable. Hypothesis H1 is therefore supported for M2 and only weakly for M1.
 
-\subsection{Conjugate-Gradient Convergence (E2, Objective 2)}
+\subsection{Conjugate-Gradient Convergence (E2, Objective 2)}\label{sec:results-cg}
 On the $32\times32$ study operator with $\lambda=0.01$, smaller smoothing $\mu$ makes the IRLS system worse conditioned and CG slower (Table~\ref{tab:kappa}, Fig.~\ref{fig:cg}). The measured energy-norm error never exceeded the Chebyshev bound in any case (0 violations). Iteration counts also scale roughly like $\sqrt{\kappa}$: $\kappa$ grows by a factor of about 224 between $\mu=10^{-1}$ and $10^{-4}$, $\sqrt{\kappa}$ by about 15, and the iteration count by about 16.5.
 
 \begin{table}[!t]
@@ -586,13 +626,50 @@ M2 & SSIM & 0.900 & 0.887 & $-0.0128$ $[-0.0134,\ -0.0122]$\\
 \label{fig:svm}
 \end{figure}
 
+\subsection{Quantum-Kernel Classification (E9)}\label{sec:e9}
+Table~\ref{tab:qprimary} gives the four pre-declared tests. Every difference is negative: $-0.004$ on the original level, $-0.014$ on M0, $-0.009$ on M1 and $-0.015$ on M2. The Holm-adjusted $p$-value is $1.00$ in all four cases and every patient-clustered interval covers zero, so the primary family is a null result with no ambiguity about direction. The MDE at $\alpha=0.05$ is $0.119$--$0.147$ balanced accuracy, and $0.147$--$0.182$ at $\alpha=0.05/4$; the observed differences are an order of magnitude smaller than the smallest effect the design could have resolved. The RBF control on the identical $q=8$ features reaches $0.616$--$0.631$, which is $0.00$--$0.02$ below the full-subspace E4 numbers ($0.629$--$0.638$), so the eight-component compression costs little and the quantum kernel does not recover even that loss. Tuning was not idle: the edge rule added 97 extensions over 120 fits, and 34 fits (20 of them QSVM) still ended on a grid edge, so the frozen $4\times4$ budget is a real limitation rather than a formality.
+
+\begin{table*}[!tb]
+\centering
+\caption{E9 primary family: quantum-kernel SVM versus the RBF control on identical $q=8$ PCA features ($R=4$, 25\,dB, 15 patient-disjoint folds, 150 patients). $\Delta$ is QSVM $-$ RBF; intervals are patient-clustered bootstrap 95\% CIs; $p$ is Holm-adjusted over the four tests; MDE is the minimum detectable effect at the stated $\alpha$.}
+\label{tab:qprimary}
+\footnotesize
+\begin{tabular}{@{}lcccrcc@{}}
+\toprule
+Level & QSVM BA [95\% CI] & RBF BA [95\% CI] & $\Delta$ [95\% CI] & $p_{\text{Holm}}$ & MDE ($0.05$) & MDE ($0.0125$)\\
+\midrule
+Original & 0.612 [0.562, 0.665] & 0.616 [0.564, 0.671] & $-0.004$ [$-0.031$, $0.021$] & 1.00 & 0.128 & 0.159\\
+M0 & 0.617 [0.569, 0.673] & 0.631 [0.580, 0.686] & $-0.014$ [$-0.037$, $0.013$] & 1.00 & 0.119 & 0.147\\
+M1 & 0.608 [0.562, 0.661] & 0.617 [0.565, 0.672] & $-0.009$ [$-0.037$, $0.023$] & 1.00 & 0.136 & 0.169\\
+M2 & 0.609 [0.564, 0.661] & 0.625 [0.572, 0.679] & $-0.015$ [$-0.042$, $0.017$] & 1.00 & 0.147 & 0.182\\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+The exploratory runs (Appendix~\ref{app:qexplore}) agree with that picture and add two useful negatives. First, the entangling phase is not doing the work: the product-state kernel, which has no $Z_iZ_j$ term, reaches $0.613$ against $0.612$ for the ZZ kernel at the same $q$. Second, the descriptive $q$ sweep in Fig.~\ref{fig:quantum}(a) peaks at $q=5$--$6$ ($0.637$--$0.639$) and falls to $0.606$ at $q=9$, while the kernel's stable rank stays between $1.0$ and $1.5$ and the kernel-target alignment never exceeds $0.023$: at eight qubits the map is already past its useful dimension. A linear SVM on the same eight features ($0.615$), the $R=8$ and noise-free cells, and Protocol~B all land within about two points of the primary numbers. Under finite shots the raw Gram is indefinite (mean minimum eigenvalue $-0.30$ at $10^{3}$ shots and $-0.09$ at $10^{4}$) and the QP fails on 183 and 147 of 300 fits, while SMO tolerates it; the PSD projection restores solvability only by moving the diagonal ($0.078$ and $0.023$) and costs about four points of balanced accuracy.
+
+\subsection{Quantum Fourier Transform and Postselection (E10)}\label{sec:e10}
+The gate-level circuit reproduces the seven-qubit DFT matrix to $1.2\times10^{-14}$ and the $128\times128$ \texttt{fft2} to $4.5\times10^{-15}$ (Appendix~\ref{app:qverify}), so the transform itself is not a source of error. The postselection probability is $0.995$, $0.984$, $0.970$ and $0.951$ at $R=2,4,6,8$ (standard deviation at most $0.016$), against retained pixel fractions of $0.50$, $0.25$, $0.167$ and $0.125$ (Fig.~\ref{fig:quantum}(b)). The variable-density mask keeps most of the image energy, so postselection is cheap here. That is a property of the mask, not of the algorithm: the mask oracle, the $O(N^{2})$ state preparation and the $O(N^{2})$ readout are not counted. With multinomial counts and the phases and norm supplied by the oracle, zero-filled PSNR rises from $20.1$\,dB at $10^{3}$ shots to $24.5$, $28.7$ and $30.2$\,dB at $10^{4}$, $10^{5}$ and $10^{6}$ shots, i.e.\ it approaches the zero-filled ceiling rather than the TV ceiling.
+
+\subsection{HHL versus Conjugate Gradient (E11)}\label{sec:e11}
+On the $32\times32$ study operator, $\kappa$ runs from $17.9$ to $4019.5$ as $\mu$ falls from $10^{-1}$ to $10^{-4}$, and CG needs $48$ to $792$ iterations (Table~\ref{tab:kappa}); at $128\times128$, $\kappa=32.5$ and the residual reaches $10^{-9}$ after $52$ iterations. Dividing the HHL depth proxy by the CG work proxy gives $6.6\times10^{3}$, $2.3\times10^{4}$, $6.2\times10^{5}$ and $2.0\times10^{7}$ for the four study rows, and $1.2\times10^{3}$ at $128\times128$ (Fig.~\ref{fig:quantum}(c)). The toy in Appendix~\ref{app:qverify} inverts a $4\times4$ system with fidelity $1.0000$ when the eigenvalues sit on the clock grid, and $0.9993$ to $1.0000$ as the clock grows from five to eight qubits. The honest reading is a cost-model statement, not a demonstration: at these sizes and this conditioning, the quantum linear-solver route is far more expensive than the hand-written CG, before its uncharged preparation and readout are counted.
+
+\begin{figure*}[!t]
+\centering
+\includegraphics[width=\textwidth]{figures/fig13_quantum.png}
+\caption{Quantum checks. (a) E9b: balanced accuracy against the number of qubits $q$ for the ZZ map ($L=2$), mean over the four levels with the min--max band; the kernel stable rank stays near one (Appendix~\ref{app:qexplore}). (b) E10: postselection success probability $\|Ax\|^{2}/\|x\|^{2}$ against $R$ on the 294 cohort slices (mean $\pm$ s.d.), with the retained pixel fraction $1/R$ as a dashed reference. (c) E11: HHL circuit-depth proxy divided by the CG work proxy for the five committed condition-number rows (log scale), with $\kappa$ annotated. All numbers are exact classical simulations; no hardware result is shown.}
+\label{fig:quantum}
+\end{figure*}
+
 \subsection{Discussion}
 Three findings stand out. First, TV regularization by IRLS clearly improves fidelity, mostly at high acceleration, and the supporting numerical theory behaves as expected: CG respects its energy-norm bound, iteration counts follow $\sqrt{\kappa}$, IRLS descends monotonically and approaches the exact QP solution as $\mu$ shrinks. Second, the hand-written solvers are trustworthy, since they agree with libsvm, SciPy and CVXOPT to tight tolerances. Third, and most important, fidelity gains do not transfer to diagnosis in this setting.
 
 We offer three plausible reasons, none of which was tested here. The classifier works on $64\times64$ area-averaged features, which already suppress the fine-scale artefacts that TV removes. The ceiling is low even for the original images (balanced accuracy 0.63), so reconstruction error is not the bottleneck. And with 150 patients, the observed 95\% confidence intervals in the primary cell are about $\pm0.055$ wide; the study is descriptive at this sample size, and no power analysis was performed. A negative result of this kind is informative: it shows that PSNR improvements should not be assumed to carry diagnostic value without a patient-disjoint test.
 
+The quantum extension points the same way. Replacing the RBF kernel with a squared-overlap kernel on eight qubits changed balanced accuracy by at most $0.015$ in the wrong direction, and every exploratory variant, including the product-state kernel without entanglement, stayed within about two points of its classical control. That is what the concentration of the overlap predicts once the stable rank is near one and the kernel-target alignment is below $0.03$: the map is too flat to add information.
+
 \section{Conclusion}
-This project built and verified a complete pipeline from undersampled $k$-space to patient-disjoint tumor classification, with CG, lagged-diffusivity IRLS, PCA, a dual-QP SVM and an SMO SVM written from scratch. Smoothed-TV reconstruction (M2) improved PSNR by 0.63\,dB and tumor-region error over zero-filling at $R=4$ and 25\,dB, and by 2.55\,dB at $R=8$, at roughly 30 times the matvec cost of M1. Tikhonov-$H^1$ (M1) gave a negligible gain. The numerical theory was confirmed: CG respected its energy-norm bound, iteration counts grew like $\sqrt{\kappa}$, IRLS decreased the objective monotonically, and IRLS approached the exact QP solution as $\mu$ shrank. The hand-written SVMs matched libsvm in dual objective (relative difference below $2\times10^{-7}$) and predictions (agreement above 0.999). The headline result is negative: balanced accuracy stayed between 0.62 and 0.64 in every condition, and none of the 24 pre-declared comparisons was significant, so fidelity gains did not translate into diagnostic gains.
+This project built and verified a complete pipeline from undersampled $k$-space to patient-disjoint tumor classification, with CG, lagged-diffusivity IRLS, PCA, a dual-QP SVM and an SMO SVM written from scratch. Smoothed-TV reconstruction (M2) improved PSNR by 0.63\,dB and tumor-region error over zero-filling at $R=4$ and 25\,dB, and by 2.55\,dB at $R=8$, at roughly 30 times the matvec cost of M1. Tikhonov-$H^1$ (M1) gave a negligible gain. The numerical theory was confirmed: CG respected its energy-norm bound, iteration counts grew like $\sqrt{\kappa}$, IRLS decreased the objective monotonically, and IRLS approached the exact QP solution as $\mu$ shrank. The hand-written SVMs matched libsvm in dual objective (relative difference below $2\times10^{-7}$) and predictions (agreement above 0.999). The headline result is negative: balanced accuracy stayed between 0.62 and 0.64 in every condition, and none of the 24 pre-declared comparisons was significant, so fidelity gains did not translate into diagnostic gains. The quantum extension reproduces the same conclusion: a squared-overlap kernel on eight qubits was not better than its RBF control (Holm $p=1.00$), the gate-level QFT was verified to $10^{-14}$ but postselection still needs an uncharged state-preparation and readout cost, and the HHL cost proxy exceeded the CG work proxy by three to seven orders of magnitude.
 
 \begin{itemize}[leftmargin=1.1em,itemsep=1pt,topsep=2pt]
 \item The $k$-space is synthetic, single-coil, phase-free and generated by the same discrete model used for inversion. The finer-grid experiment lowered PSNR by 1.3 to 1.6\,dB, so absolute values are optimistic.
@@ -601,12 +678,14 @@ This project built and verified a complete pipeline from undersampled $k$-space 
 \item For $\mu\le10^{-3}$ IRLS convergence was incomplete (25\% of runs at $10^{-3}$; none at $10^{-4}$ or $10^{-5}$), and the smallest-$\mu$ runs hit the 500-iteration cap.
 \item Near-duplicate confirmation examines only dHash candidates (Hamming distance $\le6$), so duplicates outside that candidate set are not removed.
 \item One dataset and no external validation are used. The duplicate rule was amended from the plan, and the $(C,\gamma)$ tuning shortcut agreed with the QP search exactly in only 3 of 5 folds.
+\item The E9 analysis plan was declared before E9 evaluation and recorded in the repository history; it is an internal pre-registration, not an independent registration, and it was written after the E4 null result was known. One amendment moved the $s$ grid and settled the edge rule before any primary cell was evaluated; both are recorded in the outputs.
+\item The quantum components are exact classical statevector simulations on at most 14 qubits. No quantum hardware was used, no speedup is claimed, and the HHL comparison is a gate-count proxy rather than a runtime measurement.
 \end{itemize}
 
 \subsection{Future Work}
 Repeat the study on raw multi-coil $k$-space, for example the fastMRI knee data, to remove the inverse crime. Test whether the null result persists with full-resolution features or a task-specific classifier, and with a larger patient cohort. Add the noise-adaptive $\lambda$ of the discrepancy principle (E7) and \emph{nonlinear-CG reconstruction} as a second TV solver, which would attack the non-quadratic TV subproblem without an outer IRLS loop. Extend to three-class classification and to other undersampling patterns such as 1-D Cartesian lines.
 
-\begin{thebibliography}{19}
+\begin{thebibliography}{29}
 \scriptsize
 \bibitem{lustig} M. Lustig, D. Donoho, and J. M. Pauly, ``Sparse MRI: The application of compressed sensing for rapid MR imaging,'' \emph{Magn. Reson. Med.}, vol. 58, no. 6, pp. 1182--1195, 2007.
 \bibitem{donoho} D. L. Donoho, ``Compressed sensing,'' \emph{IEEE Trans. Inf. Theory}, vol. 52, no. 4, pp. 1289--1306, Apr. 2006.
@@ -627,6 +706,15 @@ Repeat the study on raw multi-coil $k$-space, for example the fastMRI knee data,
 \bibitem{nadeau} C. Nadeau and Y. Bengio, ``Inference for the generalization error,'' \emph{Mach. Learn.}, vol. 52, no. 3, pp. 239--281, 2003.
 \bibitem{holm} S. Holm, ``A simple sequentially rejective multiple test procedure,'' \emph{Scand. J. Stat.}, vol. 6, no. 2, pp. 65--70, 1979.
 \bibitem{wang} Z. Wang, A. C. Bovik, H. R. Sheikh, and E. P. Simoncelli, ``Image quality assessment: From error visibility to structural similarity,'' \emph{IEEE Trans. Image Process.}, vol. 13, no. 4, pp. 600--612, Apr. 2004.
+\bibitem{havlicek} V. Havl\'i\v{c}ek \etal, ``Supervised learning with quantum-enhanced feature spaces,'' \emph{Nature}, vol. 567, no. 7747, pp. 209--212, 2019.
+\bibitem{schuld} M. Schuld and N. Killoran, ``Quantum machine learning in feature Hilbert spaces,'' \emph{Phys. Rev. Lett.}, vol. 122, no. 4, Art. 040504, 2019.
+\bibitem{huang} H.-Y. Huang \etal, ``Power of data in quantum machine learning,'' \emph{Nat. Commun.}, vol. 12, Art. 2631, 2021.
+\bibitem{coppersmith} D. Coppersmith, ``An approximate Fourier transform useful in quantum factoring,'' IBM Research, Yorktown Heights, NY, USA, Tech. Rep. RC19642, 1994.
+\bibitem{nielsen} M. A. Nielsen and I. L. Chuang, \emph{Quantum Computation and Quantum Information}. Cambridge, U.K.: Cambridge Univ. Press, 2000.
+\bibitem{hhl} A. W. Harrow, A. Hassidim, and S. Lloyd, ``Quantum algorithm for linear systems of equations,'' \emph{Phys. Rev. Lett.}, vol. 103, no. 15, Art. 150502, 2009.
+\bibitem{childs} A. M. Childs, R. Kothari, and R. D. Somma, ``Quantum algorithm for systems of linear equations with exponentially improved dependence on precision,'' \emph{SIAM J. Comput.}, vol. 46, no. 6, pp. 1920--1950, 2017.
+\bibitem{aaronson} S. Aaronson, ``Read the fine print,'' \emph{Nat. Phys.}, vol. 11, no. 4, pp. 291--293, 2015.
+\bibitem{kerenidis} I. Kerenidis and A. Prakash, ``Quantum recommendation systems,'' in \emph{Proc. 8th Innov. Theor. Comput. Sci. (ITCS)}, 2017, Art. 49.
 \end{thebibliography}
 
 \clearpage
@@ -697,6 +785,54 @@ D(t)&=D(0)+t\,(y_ig_i-y_jg_j)+\tfrac12\,\eta\,t^2,\\
 \end{equation}
 If $\eta>0$, the unconstrained minimizer is $t^{*}=((-y_ig_i)-(-y_jg_j))/\eta$, which is non-negative for the maximal violating pair. It is then clipped to the segment allowed by $0\le\alpha_i\le C_i$ and $0\le\alpha_j\le C_j$. If $\eta$ is zero (for example two identical kernel rows), $D(t)$ is linear, so the minimum lies at one of the segment endpoints and both are evaluated. The stopping test is the gap $(-y_ig_i)-(-y_jg_j)\le10^{-3}$, which equals the largest KKT violation over all pairs.
 
+\section{Quantum Exploratory Runs}\label{app:qexplore}
+Table~\ref{tab:qexplore} summarises X1--X7: balanced accuracy averaged over the four levels and the paired QSVM $-$ RBF difference over the same levels. X3's control is the RBF kernel; the ZZ comparison ($0.613$ versus $0.612$) is in Section~\ref{sec:e9}. The finite-shot runs aggregate 300 fits per solver: at $10^{3}$ shots the raw Gram leaves the QP failing 183 fits, while the PSD projection restores solvability by moving the diagonal $0.078$ and costs about four points of balanced accuracy.
+
+\begin{table}[!htbp]
+\centering
+\caption{E9 exploratory runs (descriptive; no $p$-values). $\Delta$ is QSVM $-$ paired RBF, averaged over the four levels; the bracket is the range across levels.}
+\label{tab:qexplore}
+\footnotesize
+\begin{tabular}{@{}lccc@{}}
+\toprule
+Run & QSVM BA & $\Delta$ & $\Delta$ range\\
+\midrule
+X1, $q=4$ & 0.635 & $+0.007$ & [$+0.002$, $+0.012$]\\
+X1, $q=6$ & 0.639 & $+0.015$ & [$+0.004$, $+0.021$]\\
+X2, $L=1$ & 0.618 & $-0.006$ & [$-0.028$, $+0.006$]\\
+X3, product & 0.613 & $-0.011$ & [$-0.019$, $-0.001$]\\
+X4, linear & 0.615 & -- & --\\
+X5, $R=8$ & 0.603 & $-0.022$ & [$-0.032$, $-0.005$]\\
+X6, no noise & 0.627 & $+0.003$ & [$-0.005$, $+0.011$]\\
+X7, Protocol B & 0.611 & $-0.005$ & [$-0.007$, $-0.002$]\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Verification of the Quantum Components}\label{app:qverify}
+Table~\ref{tab:qverify} checks the gate-level transform against the explicit matrix and \texttt{fft2}, and reports the $4\times4$ HHL toy. The two-axis circuit is $31$ gates per axis, i.e.\ $62$ gates on 14 qubits for $128\times128$. The exact-spectrum toy is inverted exactly; the generic system shows the clock-resolution error shrinking as the clock grows.
+
+\begin{table}[!htbp]
+\centering
+\caption{Verification of the quantum components: maximum absolute error of the hand-written QFT (upper) and the $4\times4$ HHL toy (lower).}
+\label{tab:qverify}
+\footnotesize
+\begin{tabular}{@{}lc@{}}
+\toprule
+\multicolumn{2}{@{}l}{\emph{QFT}}\\
+Circuit vs.\ $7$-qubit DFT matrix & $1.2\times10^{-14}$\\
+QFT then inverse QFT ($7$ qubits) & $3.3\times10^{-16}$\\
+Circuit vs.\ \texttt{fft2}, $128\times128$ & $4.5\times10^{-15}$\\
+2-D round trip, $128\times128$ & $1.1\times10^{-14}$\\
+\midrule
+\multicolumn{2}{@{}l}{\emph{HHL toy: fidelity / relative error}}\\
+Exact spectrum, 7 qubits & $1.0000$ / $0.0000$\\
+Generic, 8 qubits & $0.9993$ / $0.0270$\\
+Generic, 9 qubits & $0.9998$ / $0.0123$\\
+Generic, 11 qubits & $1.0000$ / $0.0016$\\
+\bottomrule
+\end{tabular}
+\end{table}
 
 \clearpage
 
