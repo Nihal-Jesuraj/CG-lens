@@ -9,14 +9,27 @@ labels them as sensitivity analyses and cites the files below.
 Re-solved all 79 evaluation slices at 25 dB and noise-free with a 150-outer budget
 (five times the committed cap) and inner tolerance 1e-8.
 
-- At 25 dB, none of the R=4/6/8 slices converged and only 1/79 converged at R=2;
-  PSNR nevertheless changed by only -0.025 to -0.042 dB.
+- At 25 dB, none of the R=4/6/8 slices converged and only 1/79 converged at R=2.
+- At 25 dB the median PSNR change is -0.020 to -0.037 dB and the worst slice is
+  -0.15 dB, but all 79 slices peak before iteration 30 (median 1--5, p90 <= 8).
+  Peak-to-endpoint drops reach 1.1--2.6 dB.
 - Noise-free slices did converge (100% at R=2--6), but PSNR fell by 0.35--1.52 dB:
-  the converged TV solution over-smooths relative to the 30-iteration iterate.
-- The R=4, 25 dB PSNR curve peaks at outer iteration 2 (31.50 dB) and ends at
-  30.49 dB after 150 iterations, so early stopping is not hurting PSNR.
-- Claim: M2 is not converged TV even at five times the cap, but the cap is not the
-  reason for its fidelity; a longer solve does not improve PSNR.
+  the converged TV solution over-smooths relative to the first few iterates.
+- Claim: M2 is not converged TV even at five times the cap. The cap is not the
+  limiting factor; the IRLS endpoint is already past its best iterates, so a
+  longer solve does not improve PSNR.
+
+### D1b -- per-slice peak distribution (`D1b_peak_iteration.py`)
+
+Re-solved the 25 dB cells with iterates stored to resolve the mean-vs-tail
+question in D1.
+
+- Peak iteration: median 1 (R=2), 2 (R=4), 3 (R=6), 5 (R=8); p90 <= 8; 100% of
+  slices peak before the 30-iteration cap.
+- Median final change: -0.020 (R=2), -0.037 (R=4), -0.035 (R=6), -0.031 (R=8) dB.
+- Worst final change: -0.15 dB (R=4); maximum peak-to-endpoint drop 1.1--2.6 dB.
+- Claim: the D1 mean hides a skewed distribution; the early IRLS iterates are the
+  best ones, and both the 30- and 150-iteration endpoints are worse.
 
 ## D2 -- M2 mu-grid upper edge (`D2_mu_grid_extension.py`)
 
@@ -52,20 +65,29 @@ Re-solved M1 at `rtol=1e-10`, `maxit=5000` on all 79 slices.
 
 ## D5 -- positive control (`D5_positive_control.py`)
 
-Real slice label (1 vs 2) with deliberate image degradation, same 5x3 CV.
+Real Cheng slice label (1 vs 2) with the **E4 pipeline**: E4 features, frozen
+patient-disjoint folds, per-fold (C,g) tuning and the hand-written QP SVM. The
+clean baseline reproduces E4's original-image BA of 0.629 exactly. An earlier
+version used StandardScaler + sklearn PCA + fixed SVC(C=10) and produced 0.730;
+that baseline was not comparable to E4 and is superseded.
 
-- Additive noise lowers BA monotonically from 0.730 (clean) to 0.605 at 5 dB.
-- Gaussian blur lowers BA only from 0.730 to 0.710 and is non-monotone.
-- Claim: the pipeline detects strong signal loss, so the E4 null is not a broken
-  feature/classifier chain; blur is a weak degradation for these features.
+- Additive noise from 30 to 5 dB: BA 0.629 -> 0.643; not monotone.
+- Gaussian blur sigma 0--4: BA 0.629 -> 0.656; not monotone.
+- Structure control: pixel-shuffling keeps 0.609; pure Gaussian noise gives 0.529;
+  permuted labels give 0.529.
+- Claim: the positive control **fails**. Blur and noise preserve the global
+  intensity statistics that carry most of the separable signal, so D5 cannot
+  certify that the pipeline would detect reconstruction-induced spatial loss.
+  This is a limitation on the E4 null, not support for it.
 
 ## D6 -- patient leakage (`D6_leakage_demo.py`)
 
-Same features and classifier, patient-disjoint versus slice-level CV.
+Same E4 features, per-fold tuning and QP SVM; patient-disjoint versus slice-level CV.
 
-- Patient-disjoint BA = 0.730; slice-level BA = 0.810; inflation = +0.080.
-- Claim: random slice splits overstate balanced accuracy by about 0.08 on this
-  cohort, which is why the paper uses patient-disjoint folds.
+- Patient-disjoint BA = 0.629 (exactly E4's original-image cell); slice-level
+  BA = 0.716; inflation = +0.087.
+- Claim: random slice splits overstate balanced accuracy by about 0.09 on the E4
+  task, which is why the paper uses patient-disjoint folds.
 
 ## D7 -- independent TV solvers and phase/Rician (`D7_optional_solvers.py`)
 
@@ -79,8 +101,9 @@ ADMM and Chambolle--Pock for anisotropic TV, plus complex phase/Rician simulatio
   (slightly lower PSNR, slightly higher SSIM because they do not smooth mu).
 - Phase + Rician noise (M1 baseline): +0.46 dB with the matched mask, -0.52 dB
   when simulation and reconstruction masks differ; noiseless phase +0.94 dB.
-- Claim: M2's advantage is not an IRLS artifact, and the matched-model numbers are
-  optimistic by about half a dB under phase/Rician noise.
+- Claim: the independent solvers reproduce the fidelity trade-off; M2's small PSNR
+  edge (0.24--0.37 dB) coexists with lower SSIM and should not be read as proof
+  that the IRLS objective is better solved.
 
 ## Files
 

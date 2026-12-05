@@ -1,12 +1,13 @@
 {
  "status": "post hoc / exploratory",
+ "design": "real Cheng label (1 vs 2) with deliberate input-image degradation, E4 features, frozen patient-disjoint folds, per-fold (C,g) tuning and QP SVM",
  "params": {
   "repeats": 3,
-  "folds": 5,
-  "quick": false
+  "folds": 5
  },
- "design": "real label (1 vs 2) with deliberate input-image degradation",
- "baseline_balanced_accuracy": 0.7299444128791214,
+ "baseline_balanced_accuracy": 0.629117296849971,
+ "e4_original_balanced_accuracy": 0.629117296849971,
+ "baseline_reproduces_e4": true,
  "blur_sigmas": [
   0.0,
   0.5,
@@ -23,22 +24,32 @@
   10.0,
   5.0
  ],
- "blur_fraction_of_steps_decreasing": 0.6,
- "noise_fraction_of_steps_decreasing": 1.0,
+ "blur_fraction_of_steps_decreasing": 0.2,
+ "noise_fraction_of_steps_decreasing": 0.4,
  "blur_balanced_accuracy": [
-  0.7299444128791214,
-  0.727015823829989,
-  0.7165703097298335,
-  0.7187483373285455,
-  0.7286959906280058,
-  0.7104075518250834
+  0.629117296849971,
+  0.6314344583496039,
+  0.6456766590563919,
+  0.6621897134774923,
+  0.6655758054081246,
+  0.6552149568590576
  ],
  "noise_balanced_accuracy": [
-  0.7299444128791214,
-  0.6981350759154873,
-  0.693935060858078,
-  0.6808508591144143,
-  0.6482813911601812,
-  0.6054672360446103
- ]
+  0.629117296849971,
+  0.6239678715626146,
+  0.6237568079348843,
+  0.6340850718910218,
+  0.6343151587975794,
+  0.6433518384365241
+ ],
+ "blur_drop_max": 0.0,
+ "noise_drop_at_5db": -0.014234541586553129,
+ "structure_balanced_accuracy": {
+  "pixel_shuffled": 0.6089715784928768,
+  "pure_gaussian_noise": 0.5287991691715491
+ },
+ "chance_balanced_accuracy": {
+  "permuted_labels": 0.5285218732860167
+ },
+ "reading": "Neither blur nor additive noise lowers balanced accuracy; the expected positive control fails. Pixel-shuffling keeps most of the accuracy while pure noise and permuted labels fall to chance, so the E4 signal is mostly global intensity rather than spatial detail."
 }

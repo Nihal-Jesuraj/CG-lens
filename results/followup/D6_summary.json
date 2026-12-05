@@ -1,13 +1,19 @@
 {
  "status": "post hoc / exploratory",
+ "design": "same E4 features, per-fold tuning and QP SVM; only the split unit differs",
  "params": {
   "repeats": 3,
-  "folds": 5,
-  "quick": false
+  "folds": 5
  },
  "mean_by_scheme": {
-  "patient-disjoint": 0.7299444128791214,
-  "slice-level": 0.809640616999488
+  "patient-disjoint": 0.629117296849971,
+  "slice-level": 0.7157933663310008
  },
- "inflation_slice_minus_patient": 0.0796962041203666
+ "sd_by_scheme": {
+  "patient-disjoint": 0.06292834899802192,
+  "slice-level": 0.060871874653338154
+ },
+ "inflation_slice_minus_patient": 0.0866760694810298,
+ "e4_original_balanced_accuracy": 0.629117296849971,
+ "patient_disjoint_reproduces_e4": true
 }

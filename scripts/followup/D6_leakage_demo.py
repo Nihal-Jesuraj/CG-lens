@@ -1,11 +1,22 @@
 """D6: how much does slice-level CV inflate balanced accuracy?
 
-NOT RUN FOR THE PAPER. The paper uses patient-disjoint folds. This script runs
-the same features and classifier twice: once with patient-disjoint
-``StratifiedGroupKFold`` and once with ordinary slice-level ``StratifiedKFold``.
-The gap is a direct leakage demonstration for this dataset.
+POST HOC / EXPLORATORY.  The paper uses patient-disjoint folds.  This script
+runs the *same E4 pipeline* twice on the same slices, features and labels:
 
-Output: results/followup/D6_leakage_demo.csv.
+  * patient-disjoint ``StratifiedGroupKFold`` (the frozen folds in
+    ``results/folds.json``), and
+  * ordinary slice-level ``StratifiedKFold`` with the same 5-fold x 3-repeat
+    structure.
+
+The only intended difference is the split unit, so the patient-disjoint arm
+reproduces E4's original-image balanced accuracy (0.629), and the slice-level
+arm is the leakage-inflated number to report.  The earlier version of this
+script used ``StandardScaler`` + sklearn PCA + a fixed ``SVC(C=10)``, which is
+why its 0.730 baseline did not match E4.
+
+Outputs:
+  results/followup/D6_leakage_demo.csv
+  results/followup/D6_summary.json
 """
 from __future__ import annotations
 
@@ -16,85 +27,104 @@ from pathlib import Path
 
 import numpy as np
 import pandas as pd
-from sklearn.decomposition import PCA
-from sklearn.metrics import balanced_accuracy_score
-from sklearn.model_selection import StratifiedGroupKFold, StratifiedKFold
-from sklearn.pipeline import make_pipeline
-from sklearn.preprocessing import StandardScaler
-from sklearn.svm import SVC
+from sklearn.model_selection import StratifiedKFold
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 
 import config
-from src import common
+from scripts.followup.e4_pipeline import (
+    features,
+    fit_score,
+    load_pool,
+    patient_disjoint_folds,
+    slice_inner_folds,
+)
 
 
 def main() -> None:
     ap = argparse.ArgumentParser()
-    ap.add_argument("--repeats", type=int, default=3)
-    ap.add_argument("--folds", type=int, default=5)
-    ap.add_argument("--quick", action="store_true")
+    ap.add_argument("--repeats", type=int, default=config.OUTER_REPEATS)
+    ap.add_argument("--folds", type=int, default=config.OUTER_FOLDS)
     a = ap.parse_args()
 
     out_dir = config.RESULTS_DIR / "followup"
     out_dir.mkdir(parents=True, exist_ok=True)
 
-    df, img, _msk, splits = common.load_all()
-    pool = list(splits["clf_pool"]["slice_index"])
-    if a.quick:
-        pool = common.pick_quick(df, pool, 40)
-    sub = df.set_index("index").loc[pool]
-    y = sub.y.to_numpy().astype(int)
-    groups = sub.pid.to_numpy()
-    X = np.stack([common.feature(img[i]) for i in pool])
+    _df, img, pool, y, groups = load_pool()
+    X = features(img, pool)
 
+    folds = patient_disjoint_folds()
     rows = []
+
+    for fo in folds:
+        tr, te = np.array(fo["train"]), np.array(fo["test"])
+        score, C, g, k = fit_score(X, y, tr, te, fo["inner"])
+        rows.append(
+            dict(
+                scheme="patient-disjoint",
+                repeat=fo["repeat"],
+                fold=fo["fold"],
+                n_slices=len(pool),
+                n_patients=len(set(groups)),
+                C=C,
+                g=g,
+                k_pca=k,
+                balanced_accuracy=score,
+            )
+        )
+
     for r in range(a.repeats):
-        pg = StratifiedGroupKFold(
+        cv = StratifiedKFold(
             n_splits=a.folds, shuffle=True, random_state=config.GLOBAL_SEED + r
         )
-        sl = StratifiedKFold(
-            n_splits=a.folds, shuffle=True, random_state=config.GLOBAL_SEED + r
-        )
-        for scheme, cv in (("patient-disjoint", pg), ("slice-level", sl)):
-            scores = []
-            split_args = (X, y, groups) if scheme == "patient-disjoint" else (X, y)
-            for tr, te in cv.split(*split_args):
-                if len(set(y[tr])) < 2 or len(set(y[te])) < 2:
-                    continue
-                clf = make_pipeline(
-                    StandardScaler(),
-                    PCA(n_components=config.PCA_VAR, svd_solver="full"),
-                    SVC(kernel="rbf", class_weight="balanced", C=10.0, gamma="scale"),
-                )
-                clf.fit(X[tr], y[tr])
-                scores.append(balanced_accuracy_score(y[te], clf.predict(X[te])))
+        for f, (tr, te) in enumerate(cv.split(np.zeros(len(y)), y)):
+            inner = slice_inner_folds(y[tr], r, f)
+            score, C, g, k = fit_score(X, y, tr, te, inner)
             rows.append(
                 dict(
-                    scheme=scheme,
+                    scheme="slice-level",
                     repeat=r,
+                    fold=f,
                     n_slices=len(pool),
                     n_patients=len(set(groups)),
-                    balanced_accuracy=float(np.mean(scores)),
+                    C=C,
+                    g=g,
+                    k_pca=k,
+                    balanced_accuracy=score,
                 )
             )
 
     out = pd.DataFrame(rows)
     out.to_csv(out_dir / "D6_leakage_demo.csv", index=False)
+
     means = out.groupby("scheme").balanced_accuracy.mean()
     inflation = float(means.get("slice-level", np.nan) - means.get("patient-disjoint", np.nan))
+
+    e4 = pd.read_csv(config.RESULTS_DIR / "e4_fold_metrics.csv")
+    e4_base = float(
+        e4[(e4.model == "rbf") & (e4.protocol == "A") & (e4.condition == "original")]
+        .balanced_accuracy.mean()
+    )
+    reproduced = bool(np.isclose(means.get("patient-disjoint", np.nan), e4_base, atol=1e-9))
+
     (out_dir / "D6_summary.json").write_text(
         json.dumps(
             dict(
                 status="post hoc / exploratory",
+                design="same E4 features, per-fold tuning and QP SVM; only the split unit differs",
                 params=vars(a),
                 mean_by_scheme=means.to_dict(),
+                sd_by_scheme=out.groupby("scheme").balanced_accuracy.std(ddof=1).to_dict(),
                 inflation_slice_minus_patient=inflation,
+                e4_original_balanced_accuracy=e4_base,
+                patient_disjoint_reproduces_e4=reproduced,
             ),
             indent=1,
         )
     )
+
     print(out.groupby("scheme").balanced_accuracy.agg(["mean", "std"]).to_string())
+    print(f"E4 original BA: {e4_base:.6f}  reproduced: {reproduced}")
     print(f"slice-level minus patient-disjoint: {inflation:+.4f}")
 
 
