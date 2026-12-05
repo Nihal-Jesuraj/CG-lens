@@ -6,8 +6,9 @@ Review this repository against `PLAN_v4.md`, checking implementation, protocol, 
 
 - Install the pinned direct dependencies with `python -m pip install -r requirements-core.txt`. `requirements-freeze.txt` is a broad local snapshot; machine-specific path entries were removed.
 - Raw and processed MRI data are intentionally excluded from this archive. The README lists the Cheng dataset source and local verification commands.
-- History before 2026-11-23 is unavailable. The earlier full pipeline run used source commit `e1cce40`; the full E8 experiment run used `af3da72`. The E8 H5 table and regenerated manifest were produced from commit `54a9642`. This bundle omits `.git` to remain under the 25 MiB archive limit; the working repository retains the commits. No earlier milestone tags are claimed.
-- E6 and M11 remain excluded per PLAN_v4 Section 10. E11 is now included as a cost-model comparison (HHL depth proxy versus the CG work proxy); it claims no speedup and uses exact classical simulations only. E9 is an internal pre-registration recorded in the repository history, not an independent registration, and this bundle has no `.git` directory.
+- History before 2026-11-23 is unavailable. The earlier full pipeline run used source commit `e1cce40`; the full E8 experiment run used `af3da72`. The E8 H5 table and regenerated manifest were produced from commit `54a9642`. The repository is public at https://github.com/Nihal-Jesuraj/CG-lens; the reported run is commit `1045cbbc984d03f2952dd6830e922e0922a724b2`, and `CG-lens-paper.bundle` is an incremental bundle to apply on top of public commit `8348883`.
+- E6 and M11 remain excluded per PLAN_v4 Section 10. E11 is now included as a cost-model comparison (HHL depth proxy versus the CG work proxy); it claims no speedup and uses exact classical simulations only. E9 is an internal pre-registration recorded as tags `e9-prereg` and `e9-prereg-amendment-1`, not an independent registration.
+- Seven post hoc sensitivity analyses (D1--D7) are in `scripts/followup/` and `results/followup/`; they are reported in the paper's Sensitivity Analyses subsection and are explicitly labelled exploratory.
 
 ## Method decisions to review
 
@@ -24,6 +25,6 @@ Review this repository against `PLAN_v4.md`, checking implementation, protocol, 
 - `results/manifest.json` lists and hashes included result files. `results/e1_examples.csv` is the Fig. 3 pixel table; `results/figures/fig03_examples.pdf` and `.png` are included when present.
 - `results/e4_oof.csv` contains patient-disjoint out-of-fold predictions. Check its dataset identifiers and split provenance.
 - `results/validation_summary.csv`, `results/e3_summary.csv`, and `results/e5_log.txt` expose solver validation, IRLS iteration-cap behavior, and E5 skips/timeouts.
-- The README gives data counts and reproducible commands. The bundle excludes raw data, processed image arrays, caches, and the pre-final comparison copy.
+- The README gives data counts and reproducible commands. The reported commit includes the code, result tables and figures; the raw Cheng files are also tracked but can be re-downloaded from figshare.
 
 Please report prioritized correctness, methodology, reproducibility, and plan-compliance issues with file/line references. Distinguish blocking fixes from optional improvements, and state which conclusions need additional evidence. Do not modify files or call the project complete.

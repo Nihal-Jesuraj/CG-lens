@@ -402,8 +402,10 @@ def fig9paired():
         ax.set_xticks([2, 4, 6, 8])
         if idx % 2 == 0:
             ax.set_ylabel("balanced accuracy difference vs original")
-    axs[0, 0].legend(fontsize=6.5, loc="upper left", framealpha=0.9)
-    fig.tight_layout(h_pad=1.4)
+    handles, labels = axs[0, 0].get_legend_handles_labels()
+    fig.legend(handles, labels, loc="upper center", ncol=4, fontsize=7,
+               frameon=False, bbox_to_anchor=(0.5, 0.995))
+    fig.tight_layout(rect=(0, 0, 1, 0.94))
     save(fig, "fig09_ba_paired_diff")
 
 

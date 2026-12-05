@@ -32,7 +32,8 @@ Re-tuned M2 on `recon_val` with `mu=1e-1` added; committed hyperparameters untou
 
 Re-solved M1 at `rtol=1e-10`, `maxit=5000` on all 79 slices.
 
-- PSNR changes by at most 0.075 dB; at 25 dB the change is at most 2e-5 dB.
+- PSNR changes by at most 0.075 dB; at 25 dB the change is at most 2e-5 dB for
+  R=2--6 and 0.073 dB at R=8 (where the loose solve takes only two matvecs).
 - Matvecs rise from about 2 (loose, noise-free) to 19--52; the relative residual
   falls from 3e-2--1e-1 to 1e-9--4e-5, while image error is essentially unchanged.
 - Claim: M1's collapse to the zero-filled image is a genuine tiny-lambda effect,
