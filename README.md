@@ -41,7 +41,7 @@ PLAN_v4 §3 uses dHash Hamming distance ≤ 6, drops cross-class matches, and me
 ## Pre-registration and history
 
 - The public repository is https://github.com/Nihal-Jesuraj/CG-lens. The E9 analysis plan is an internal pre-registration, not an independent registration. It is recorded as the tags `e9-prereg` (commit `f9da241`) and `e9-prereg-amendment-1` (commit `a362a38`), both of which precede the E9 results commit.
-- The reported run corresponds to commit `1045cbbc984d03f2952dd6830e922e0922a724b2`. `CG-lens-paper.bundle` is an incremental git bundle to be applied on top of public commit `8348883`; clone the public repository first and then `git fetch CG-lens-paper.bundle main`.
+- The reported results correspond to commit `1045cbbc984d03f2952dd6830e922e0922a724b2`; the tag `paper-v1` marks the final manuscript archive, and `CG-lens-paper.bundle` is an incremental git bundle to be applied on top of public commit `8348883`; clone the public repository first and then `git fetch CG-lens-paper.bundle main`.
 - History before 2026-11-23 is unavailable. The earlier full pipeline run used source commit `e1cce40`; the full E8 experiment used `af3da72`. These identifiers are recorded for provenance and cannot be checked without the original repository.
 
 ## Tests
