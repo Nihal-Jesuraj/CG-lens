@@ -1,0 +1,23 @@
+{
+ "reference_objective": {
+  "slsqp": 0.9014010453809708,
+  "admm": 0.9014010453809667,
+  "pdhg": 0.9014010453809763,
+  "admm_rel_diff": 4.557156009705909e-15,
+  "pdhg_rel_diff": 6.1583189320350115e-15,
+  "pass_": true
+ },
+ "constant_fixed_point": {
+  "max_err": 5.551115123125783e-16,
+  "pass_": true
+ },
+ "phase_noiseless": {
+  "magnitude_err": 1.4982346741249876e-15,
+  "pass_": true
+ },
+ "wavelet_zero_lam": {
+  "rel_err": 3.908715453101363e-16,
+  "pass_": true
+ },
+ "all_pass": true
+}

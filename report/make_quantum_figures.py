@@ -49,7 +49,7 @@ def panel_a(ax):
     ax.set_ylabel("balanced accuracy")
     ax.set_ylim(0.56, 0.67)
     ax.set_xticks([2, 4, 6, 8, 10, 12])
-    ax.set_title("(a) E9b accuracy vs $q$", fontsize=7.5, loc="left")
+    ax.set_title("(a) E9 accuracy vs $q$", fontsize=7.5, loc="left")
 
 
 def panel_b(ax):

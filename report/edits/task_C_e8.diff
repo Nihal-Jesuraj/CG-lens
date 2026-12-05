@@ -1,0 +1,13 @@
+--- a/experiments/e8_crime.py
++++ b/experiments/e8_crime.py
+@@ -58,7 +58,9 @@
+     s = r.groupby(["method", "snr"], as_index=False).mean(numeric_only=True)
+     s["rank_matched"] = s.groupby("snr").psnr_matched.rank(ascending=False)
+     s["rank_crime_free"] = s.groupby("snr").psnr_crime_free.rank(ascending=False)
+-    s.drop(columns=["slice_index"]).to_csv(config.RESULTS_DIR / "e8_summary.csv", index=False)
++    # Slice-level mean summary only. The paper's Table X uses the patient-level
++    # paired table results/tables/table_e8_crime.csv, not this file.
++    s.drop(columns=["slice_index"]).to_csv(config.RESULTS_DIR / "e8_summary_slice_level.csv", index=False)
+     print(s.drop(columns=["slice_index"]).to_string(index=False))
+ 
+ 

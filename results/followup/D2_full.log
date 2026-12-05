@@ -1,0 +1,25 @@
+D2 tuning M2 R=2 SNR=inf on 30 recon_val slices
+  edge rule: M2 R=2 SNR=inf: best lam on low edge -> evaluating ['3.16e-05', '1.00e-05']
+  edge rule: M2 R=2 SNR=inf: best lam on low edge -> evaluating ['3.16e-06', '1.00e-06']
+D2 tuning M2 R=2 SNR=25.0 on 30 recon_val slices
+D2 tuning M2 R=4 SNR=inf on 30 recon_val slices
+  edge rule: M2 R=4 SNR=inf: best lam on low edge -> evaluating ['3.16e-05', '1.00e-05']
+  edge rule: M2 R=4 SNR=inf: best lam on low edge -> evaluating ['3.16e-06', '1.00e-06']
+D2 tuning M2 R=4 SNR=25.0 on 30 recon_val slices
+D2 tuning M2 R=6 SNR=inf on 30 recon_val slices
+  edge rule: M2 R=6 SNR=inf: best lam on low edge -> evaluating ['3.16e-05', '1.00e-05']
+  edge rule: M2 R=6 SNR=inf: best lam on low edge -> evaluating ['3.16e-06', '1.00e-06']
+D2 tuning M2 R=6 SNR=25.0 on 30 recon_val slices
+D2 tuning M2 R=8 SNR=inf on 30 recon_val slices
+  edge rule: M2 R=8 SNR=inf: best lam on low edge -> evaluating ['3.16e-05', '1.00e-05']
+  edge rule: M2 R=8 SNR=inf: best lam on low edge -> evaluating ['3.16e-06', '1.00e-06']
+D2 tuning M2 R=8 SNR=25.0 on 30 recon_val slices
+ R   snr  committed_lam  committed_mu  committed_psnr  extended_lam  extended_mu  extended_psnr    delta_psnr  mu_at_upper_edge  n_slices
+ 2   inf       0.000001         0.001       37.266861      0.000001        0.001      37.266861 -2.060574e-13             False        30
+ 2  25.0       0.010000         0.010       33.303476      0.010000        0.100      33.692277  3.888011e-01              True        30
+ 4   inf       0.000001         0.001       32.537887      0.000001        0.001      32.537887  1.136868e-12             False        30
+ 4  25.0       0.010000         0.010       29.989314      0.010000        0.100      30.254979  2.656652e-01              True        30
+ 6   inf       0.000001         0.001       30.340804      0.000001        0.001      30.340804 -1.946887e-12             False        30
+ 6  25.0       0.003162         0.010       28.481712      0.003162        0.010      28.481712  0.000000e+00             False        30
+ 8   inf       0.000003         0.001       28.742456      0.000003        0.001      28.742456 -2.109530e-10             False        30
+ 8  25.0       0.003162         0.010       27.362886      0.003162        0.010      27.362886  0.000000e+00             False        30

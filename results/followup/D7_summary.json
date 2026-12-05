@@ -1,0 +1,96 @@
+{
+ "status": "post hoc / exploratory",
+ "params": {
+  "quick": false,
+  "n_slices": 6,
+  "admm_outer": 400,
+  "pdhg_outer": 2500,
+  "skip_phase": false,
+  "skip_wavelet": false
+ },
+ "self_tests": {
+  "reference_objective": {
+   "slsqp": 0.9014010453809708,
+   "admm": 0.9014010453809667,
+   "pdhg": 0.9014010453809763,
+   "admm_rel_diff": 4.557156009705909e-15,
+   "pdhg_rel_diff": 6.1583189320350115e-15,
+   "pass_": true
+  },
+  "constant_fixed_point": {
+   "max_err": 5.551115123125783e-16,
+   "pass_": true
+  },
+  "phase_noiseless": {
+   "magnitude_err": 1.4982346741249876e-15,
+   "pass_": true
+  },
+  "wavelet_zero_lam": {
+   "rel_err": 3.908715453101363e-16,
+   "pass_": true
+  },
+  "all_pass": true
+ },
+ "solver_reference": [
+  {
+   "method": "ADMM_anisoTV",
+   "n": 6,
+   "psnr_mean": 30.532902567522857,
+   "psnr_sd": 1.5407647957087485,
+   "ssim_mean": 0.9246202577686206,
+   "roi_nmse_mean": 0.005476110008361963,
+   "wall_s_mean": 5.68667563184863
+  },
+  {
+   "method": "M2_committed",
+   "n": 6,
+   "psnr_mean": 30.77230549720368,
+   "psnr_sd": 1.6820044563537064,
+   "ssim_mean": 0.9113845773854652,
+   "roi_nmse_mean": 0.0046695690879820775,
+   "wall_s_mean": NaN
+  },
+  {
+   "method": "PDHG_anisoTV",
+   "n": 6,
+   "psnr_mean": 30.405214948137353,
+   "psnr_sd": 1.48538400074521,
+   "ssim_mean": 0.924145204994443,
+   "roi_nmse_mean": 0.0055188978209377015,
+   "wall_s_mean": 1.6647545623321396
+  },
+  {
+   "method": "zero_filled",
+   "n": 6,
+   "psnr_mean": 29.97063476681852,
+   "psnr_sd": 1.9549106850662183,
+   "ssim_mean": 0.7684227403282268,
+   "roi_nmse_mean": 0.005127625033488534,
+   "wall_s_mean": 0.0
+  }
+ ],
+ "phase_rician": [
+  {
+   "variant": "phase_noiseless",
+   "n": 6,
+   "psnr_mean": 30.91652273684977,
+   "ssim_mean": 0.7977892441804673,
+   "d_psnr_mean": 0.9373980989270075
+  },
+  {
+   "variant": "phase_rician_mismatched_mask",
+   "n": 6,
+   "psnr_mean": 29.45985378416798,
+   "ssim_mean": 0.7430131764459323,
+   "d_psnr_mean": -0.5192708537547807
+  },
+  {
+   "variant": "phase_rician_same_mask",
+   "n": 6,
+   "psnr_mean": 30.434836434069556,
+   "ssim_mean": 0.7478742260579546,
+   "d_psnr_mean": 0.4557117961467938
+  }
+ ],
+ "note": "ADMM/PDHG target anisotropic TV (no mu smoothing); M2 targets smoothed TV with mu and a 30-outer cap."
+}

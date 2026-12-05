@@ -1,0 +1,13 @@
+{
+ "status": "post hoc / exploratory",
+ "params": {
+  "repeats": 3,
+  "folds": 5,
+  "quick": false
+ },
+ "mean_by_scheme": {
+  "patient-disjoint": 0.7299444128791214,
+  "slice-level": 0.809640616999488
+ },
+ "inflation_slice_minus_patient": 0.0796962041203666
+}

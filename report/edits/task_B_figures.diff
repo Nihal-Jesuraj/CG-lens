@@ -1,0 +1,45 @@
+--- a/report/make_paper_figures.py
++++ b/report/make_paper_figures.py
+@@ -125,7 +125,16 @@
+     axp.axhline(config.PCA_VAR, ls="--", color="k", lw=0.6)
+     ref = pca[pca.k < 0].copy()
+     ref["k"] = -ref.k
+-    axp.plot(ref.k, ref.cum_var, "o", color="#d62728", ms=3.5, label="$k$ = 10, 25, 50")
++    axp.plot(ref.k, ref.cum_var, "o", color="#d62728", ms=3.5, label="reference $k$")
++    for _, r in ref.iterrows():
++        axp.annotate(
++            f"{int(r.k)}",
++            (r.k, r.cum_var),
++            textcoords="offset points",
++            xytext=(4, 4),
++            fontsize=5.4,
++            color="#d62728",
++        )
+     axp.set_xlabel("components", fontsize=6, labelpad=1)
+     axp.set_title("PCA (fold 0,0)", fontsize=8, pad=2)
+     axp.set_ylim(0.1, 0.97)
+@@ -145,16 +154,22 @@
+             ax = axs[r, c]
+             for m in common.METHODS:
+                 d = s[(s.snr == snr) & (s.metric == metric) & (s.method == m)].sort_values("R")
++                # M0 and M1 coincide in the noise-free cells; open M0 markers and a
++                # higher z-order keep M0 visible underneath the M1 line.
++                open_marker = m == "M0"
+                 ax.errorbar(
+                     d.R,
+                     d["mean"],
+                     yerr=[d["mean"] - d.ci_lo, d.ci_hi - d["mean"]],
+                     marker="o",
+-                    ms=3,
+-                    lw=1.1,
++                    ms=4.6 if open_marker else 3,
++                    mfc="none" if open_marker else COL[m],
++                    mew=1.0 if open_marker else 0.8,
++                    lw=1.5 if open_marker else 1.1,
+                     capsize=2,
+                     color=COL[m],
+                     label=m,
++                    zorder=4 if open_marker else 3,
+                 )
+             ax.set_title(f"{metric_label} ({snr_label})")
+             ax.set_xlabel("R")

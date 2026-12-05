@@ -1,0 +1,44 @@
+{
+ "status": "post hoc / exploratory",
+ "params": {
+  "repeats": 3,
+  "folds": 5,
+  "quick": false
+ },
+ "design": "real label (1 vs 2) with deliberate input-image degradation",
+ "baseline_balanced_accuracy": 0.7299444128791214,
+ "blur_sigmas": [
+  0.0,
+  0.5,
+  1.0,
+  2.0,
+  3.0,
+  4.0
+ ],
+ "noise_snrs_db": [
+  Infinity,
+  30.0,
+  20.0,
+  15.0,
+  10.0,
+  5.0
+ ],
+ "blur_fraction_of_steps_decreasing": 0.6,
+ "noise_fraction_of_steps_decreasing": 1.0,
+ "blur_balanced_accuracy": [
+  0.7299444128791214,
+  0.727015823829989,
+  0.7165703097298335,
+  0.7187483373285455,
+  0.7286959906280058,
+  0.7104075518250834
+ ],
+ "noise_balanced_accuracy": [
+  0.7299444128791214,
+  0.6981350759154873,
+  0.693935060858078,
+  0.6808508591144143,
+  0.6482813911601812,
+  0.6054672360446103
+ ]
+}

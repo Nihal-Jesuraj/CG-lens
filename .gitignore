@@ -10,3 +10,4 @@ results_pre_final/
 
 # Office lock files
 ~$*
+report/*.log

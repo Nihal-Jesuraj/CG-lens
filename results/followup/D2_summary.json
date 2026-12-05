@@ -1,0 +1,122 @@
+{
+ "params": {
+  "n_jobs": 4,
+  "quick": false,
+  "extra_mu": 0.1
+ },
+ "mu_grid": [
+  0.0001,
+  0.001,
+  0.01,
+  0.1
+ ],
+ "summary": [
+  {
+   "R": 2,
+   "snr": "inf",
+   "committed_lam": 1.0000000000000002e-06,
+   "committed_mu": 0.001,
+   "committed_psnr": 37.266860694148264,
+   "extended_lam": 1.0000000000000002e-06,
+   "extended_mu": 0.001,
+   "extended_psnr": 37.26686069414806,
+   "delta_psnr": -2.0605739337042905e-13,
+   "mu_at_upper_edge": false,
+   "n_slices": 30
+  },
+  {
+   "R": 2,
+   "snr": 25.0,
+   "committed_lam": 0.01,
+   "committed_mu": 0.01,
+   "committed_psnr": 33.303475740838515,
+   "extended_lam": 0.01,
+   "extended_mu": 0.1,
+   "extended_psnr": 33.692276849347245,
+   "delta_psnr": 0.38880110850872995,
+   "mu_at_upper_edge": true,
+   "n_slices": 30
+  },
+  {
+   "R": 4,
+   "snr": "inf",
+   "committed_lam": 1.0000000000000002e-06,
+   "committed_mu": 0.001,
+   "committed_psnr": 32.537886886973986,
+   "extended_lam": 1.0000000000000002e-06,
+   "extended_mu": 0.001,
+   "extended_psnr": 32.53788688697512,
+   "delta_psnr": 1.1368683772161603e-12,
+   "mu_at_upper_edge": false,
+   "n_slices": 30
+  },
+  {
+   "R": 4,
+   "snr": 25.0,
+   "committed_lam": 0.01,
+   "committed_mu": 0.01,
+   "committed_psnr": 29.989313661768843,
+   "extended_lam": 0.01,
+   "extended_mu": 0.1,
+   "extended_psnr": 30.254978881982336,
+   "delta_psnr": 0.26566522021349215,
+   "mu_at_upper_edge": true,
+   "n_slices": 30
+  },
+  {
+   "R": 6,
+   "snr": "inf",
+   "committed_lam": 1.0000000000000002e-06,
+   "committed_mu": 0.001,
+   "committed_psnr": 30.34080384648058,
+   "extended_lam": 1.0000000000000002e-06,
+   "extended_mu": 0.001,
+   "extended_psnr": 30.340803846478632,
+   "delta_psnr": -1.9468870959826745e-12,
+   "mu_at_upper_edge": false,
+   "n_slices": 30
+  },
+  {
+   "R": 6,
+   "snr": 25.0,
+   "committed_lam": 0.0031622776601683794,
+   "committed_mu": 0.01,
+   "committed_psnr": 28.48171174954708,
+   "extended_lam": 0.0031622776601683794,
+   "extended_mu": 0.01,
+   "extended_psnr": 28.48171174954708,
+   "delta_psnr": 0.0,
+   "mu_at_upper_edge": false,
+   "n_slices": 30
+  },
+  {
+   "R": 8,
+   "snr": "inf",
+   "committed_lam": 3.1622776601683796e-06,
+   "committed_mu": 0.001,
+   "committed_psnr": 28.742455836934813,
+   "extended_lam": 3.1622776601683796e-06,
+   "extended_mu": 0.001,
+   "extended_psnr": 28.74245583672386,
+   "delta_psnr": -2.1095303281981614e-10,
+   "mu_at_upper_edge": false,
+   "n_slices": 30
+  },
+  {
+   "R": 8,
+   "snr": 25.0,
+   "committed_lam": 0.0031622776601683794,
+   "committed_mu": 0.01,
+   "committed_psnr": 27.362885774338334,
+   "extended_lam": 0.0031622776601683794,
+   "extended_mu": 0.01,
+   "extended_psnr": 27.362885774338334,
+   "delta_psnr": 0.0,
+   "mu_at_upper_edge": false,
+   "n_slices": 30
+  }
+ ],
+ "status": "post hoc / exploratory",
+ "design": "re-tune M2 on recon_val with mu=1e-1 added; committed hyperparams.json unchanged",
+ "note": "Validation-only PSNR; no evaluation-slice or classification result was recomputed."
+}

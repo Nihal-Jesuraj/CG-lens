@@ -125,7 +125,16 @@ def fig2():
     axp.axhline(config.PCA_VAR, ls="--", color="k", lw=0.6)
     ref = pca[pca.k < 0].copy()
     ref["k"] = -ref.k
-    axp.plot(ref.k, ref.cum_var, "o", color="#d62728", ms=3.5, label="$k$ = 10, 25, 50")
+    axp.plot(ref.k, ref.cum_var, "o", color="#d62728", ms=3.5, label="reference $k$")
+    for _, r in ref.iterrows():
+        axp.annotate(
+            f"{int(r.k)}",
+            (r.k, r.cum_var),
+            textcoords="offset points",
+            xytext=(4, 4),
+            fontsize=5.4,
+            color="#d62728",
+        )
     axp.set_xlabel("components", fontsize=6, labelpad=1)
     axp.set_title("PCA (fold 0,0)", fontsize=8, pad=2)
     axp.set_ylim(0.1, 0.97)
@@ -145,16 +154,22 @@ def fig4():
             ax = axs[r, c]
             for m in common.METHODS:
                 d = s[(s.snr == snr) & (s.metric == metric) & (s.method == m)].sort_values("R")
+                # M0 and M1 coincide in the noise-free cells; open M0 markers and a
+                # higher z-order keep M0 visible underneath the M1 line.
+                open_marker = m == "M0"
                 ax.errorbar(
                     d.R,
                     d["mean"],
                     yerr=[d["mean"] - d.ci_lo, d.ci_hi - d["mean"]],
                     marker="o",
-                    ms=3,
-                    lw=1.1,
+                    ms=4.6 if open_marker else 3,
+                    mfc="none" if open_marker else COL[m],
+                    mew=1.0 if open_marker else 0.8,
+                    lw=1.5 if open_marker else 1.1,
                     capsize=2,
                     color=COL[m],
                     label=m,
+                    zorder=4 if open_marker else 3,
                 )
             ax.set_title(f"{metric_label} ({snr_label})")
             ax.set_xlabel("R")
@@ -341,10 +356,63 @@ def figconf():
     save(fig, "fig11_confusion")
 
 
+def fig9paired():
+    """Paired balanced-accuracy differences against the original images (Fig. 8)."""
+    from scipy import stats
+
+    f = pd.read_csv(R_ / "e4_fold_metrics.csv")
+    f = f[(f.model == "rbf") & f.balanced_accuracy.notna()].copy()
+    f["R"] = f.condition.str.extract(r"_R(\d)")[0].astype(float)
+    f["snr"] = f.condition.str.extract(r"_SNR(\w+)")[0]
+    f.loc[f.condition.str.startswith("original"), "R"] = 1.0
+    f.loc[f.condition.str.startswith("original"), "snr"] = "inf"
+
+    def nb_se(sd, n_train, n_test, J):
+        return sd * np.sqrt(1.0 / J + n_test / max(n_train, 1.0))
+
+    panels = [("A", "25", "Protocol A, 25 dB"), ("A", "inf", "Protocol A, noise-free"),
+              ("B", "25", "Protocol B, 25 dB"), ("B", "inf", "Protocol B, noise-free")]
+    fig, axs = plt.subplots(2, 2, figsize=(9, 5.6), squeeze=False)
+    for idx, (prot, snr, title) in enumerate(panels):
+        ax = axs[idx // 2, idx % 2]
+        ax.axhspan(-0.03, 0.03, color="0.85", alpha=0.6, lw=0, label="equivalence band ±0.03")
+        ax.axhline(0, color="k", lw=0.7)
+        base = "original_noisy" if snr == "25" else "original"
+        o = f[(f.protocol == prot) & (f.condition == base)][
+            ["repeat", "fold", "balanced_accuracy"]]
+        for m in common.METHODS:
+            xs, ys, los, his = [], [], [], []
+            for R in [2, 4, 6, 8]:
+                a = f[(f.protocol == prot) & (f.snr == snr) & (f.R == R)
+                      & f.condition.str.startswith(m + "_")][
+                    ["repeat", "fold", "balanced_accuracy", "n_train", "n_test"]]
+                g = a.merge(o, on=["repeat", "fold"], suffixes=("_a", "_o"))
+                if len(g) < 2:
+                    continue
+                d = g.balanced_accuracy_a - g.balanced_accuracy_o
+                J = len(d)
+                mean = float(d.mean())
+                se = nb_se(float(d.std(ddof=1)), float(g.n_train.mean()), float(g.n_test.mean()), J)
+                t = float(stats.t.ppf(0.975, J - 1))
+                xs.append(R); ys.append(mean); los.append(mean - t * se); his.append(mean + t * se)
+            ax.errorbar(xs, ys, yerr=[np.array(ys) - los, np.array(his) - np.array(ys)],
+                        marker="o", ms=3, lw=1.1, capsize=1.8, color=COL[m], label=m)
+        ax.set_title(title)
+        ax.set_xlabel("R")
+        ax.set_xticks([2, 4, 6, 8])
+        if idx % 2 == 0:
+            ax.set_ylabel("balanced accuracy difference vs original")
+    axs[0, 0].legend(fontsize=6.5, loc="upper left", framealpha=0.9)
+    fig.tight_layout(h_pad=1.4)
+    save(fig, "fig09_ba_paired_diff")
+
+
 if __name__ == "__main__":
     which = sys.argv[1:] or ["1", "2", "4", "5", "6", "7", "9", "10", "12", "conf"]
     for name in which:
         if name == "conf":
             figconf()
+        elif name == "9paired":
+            fig9paired()
         else:
             globals()[f"fig{name}"]()

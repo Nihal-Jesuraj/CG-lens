@@ -1,0 +1,7 @@
+scheme,repeat,n_slices,n_patients,balanced_accuracy
+patient-disjoint,0,294,150,0.737237089942801
+slice-level,0,294,150,0.8116956818569723
+patient-disjoint,1,294,150,0.7309417537421135
+slice-level,1,294,150,0.8110711085509472
+patient-disjoint,2,294,150,0.7216543949524499
+slice-level,2,294,150,0.8061550605905445

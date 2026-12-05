@@ -1,0 +1,9 @@
+n_oof,n_perm,mean_ba,p_perm_two_sided,condition,protocol,analysis
+882,10000,0.6330824972129321,0.0,M0_R4_SNR25,A,permutation_vs_chance
+882,10000,0.6384708286882199,0.0,M1_R4_SNR25,A,permutation_vs_chance
+882,10000,0.6305741360089185,0.0,M2_R4_SNR25,A,permutation_vs_chance
+882,10000,0.6296451133407654,0.0,original,A,permutation_vs_chance
+882,10000,0.6328502415458936,0.0,M0_R4_SNR25,B,permutation_vs_chance
+882,10000,0.6280193236714976,0.0,M1_R4_SNR25,B,permutation_vs_chance
+882,10000,0.6269509476031215,0.0,M2_R4_SNR25,B,permutation_vs_chance
+882,10000,0.6296451133407654,0.0,original,B,permutation_vs_chance
