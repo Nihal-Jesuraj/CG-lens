@@ -59,8 +59,10 @@ pre-declared number.
 
 ## Provenance notes
 
-- `results/manifest.json` hashes 145 result files and records the source commit
-  `1045cbbc984d03f2952dd6830e922e0922a724b2` in `results/env.json`.
+- `results/manifest.json` hashes 147 result files and records the revision commit
+  `4ec305b0cd90e2b4985d9a9786980e244bd229fb` in `results/env.json`. The primary
+  results remain those of commit `1045cbbc984d03f2952dd6830e922e0922a724b2`; the
+  post hoc analyses above were added in the revision commit.
 - The primary numbers were produced with NumPy 2.3.5, SciPy 1.16.3, pandas 2.3.3;
   the post hoc analyses were rerun with NumPy 2.5.4, SciPy 1.18.1, pandas 3.0.6.
   Re-execution is not guaranteed to be bit-identical.
