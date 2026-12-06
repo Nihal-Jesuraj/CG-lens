@@ -1,0 +1,232 @@
+{
+ "status": "post hoc / exploratory",
+ "design_commit": "72be8f5e042fecc0601228e50c12cbb1cb0e5b47",
+ "design_time": "2026-12-05 13:39:11 +0530",
+ "feature_sets": {
+  "roi32": {
+   "gate": {
+    "feature_set": "roi32",
+    "orig_ba": 0.9111636897710258,
+    "pixel_shuffle_ba": 0.6411020073664597,
+    "blur_sigma2_ba": 0.9034632016182051,
+    "blur_sigma4_ba": 0.838063016988896,
+    "gate_signal": true,
+    "gate_spatial": true,
+    "gate_degradation": true,
+    "n_folds": 15,
+    "pass": true,
+    "shuffle_minus_orig": {
+     "mean_diff": -0.27006168240456613,
+     "ci_lo": -0.32739116274178404,
+     "ci_hi": -0.21315561836245292,
+     "frac_below_zero": 1.0,
+     "p_nb": 1.087306600410246e-05
+    },
+    "blur2_minus_orig": {
+     "mean_diff": -0.007700488152820806,
+     "ci_lo": -0.02172626842389131,
+     "ci_hi": 0.0057178730550198195,
+     "frac_below_zero": 0.8658,
+     "p_nb": 0.6083528550389143
+    },
+    "blur4_minus_orig": {
+     "mean_diff": -0.07310067278212987,
+     "ci_lo": -0.10830791983893652,
+     "ci_hi": -0.041903127953122406,
+     "frac_below_zero": 1.0,
+     "p_nb": 0.03208851280709925
+    }
+   },
+   "ran_inference": true,
+   "headline_protocolA_BA": [
+    {
+     "feature_set": "roi32",
+     "protocol": "A",
+     "metric": "balanced_accuracy",
+     "A": "M1_R4_SNR25.0",
+     "B": "M0_R4_SNR25.0",
+     "label": "M1-M0",
+     "mean_diff_folds": 0.00010471781305114725,
+     "t": 0.02548660624165403,
+     "df": 14,
+     "p_nb": 0.9800265542433239,
+     "ci_lo": -0.00455079163953756,
+     "ci_hi": 0.004772053372868681,
+     "n_patients": 150,
+     "J": 15,
+     "primary": true,
+     "p_holm": 1.0
+    },
+    {
+     "feature_set": "roi32",
+     "protocol": "A",
+     "metric": "balanced_accuracy",
+     "A": "M2_R4_SNR25.0",
+     "B": "M0_R4_SNR25.0",
+     "label": "M2-M0",
+     "mean_diff_folds": -0.005815781440781423,
+     "t": -0.9727861189595156,
+     "df": 14,
+     "p_nb": 0.34716840186543935,
+     "ci_lo": -0.013825897489811199,
+     "ci_hi": 0.0021543736215946215,
+     "n_patients": 150,
+     "J": 15,
+     "primary": true,
+     "p_holm": 1.0
+    },
+    {
+     "feature_set": "roi32",
+     "protocol": "A",
+     "metric": "balanced_accuracy",
+     "A": "M2_R4_SNR25.0",
+     "B": "M1_R4_SNR25.0",
+     "label": "M2-M1",
+     "mean_diff_folds": -0.005920499253832571,
+     "t": -0.6512759404179225,
+     "df": 14,
+     "p_nb": 0.5254151996939939,
+     "ci_lo": -0.012737142569505418,
+     "ci_hi": 0.0007408710899167204,
+     "n_patients": 150,
+     "J": 15,
+     "primary": true,
+     "p_holm": 1.0
+    }
+   ],
+   "m2_minus_m0": {
+    "feature_set": "roi32",
+    "protocol": "A",
+    "metric": "balanced_accuracy",
+    "A": "M2_R4_SNR25.0",
+    "B": "M0_R4_SNR25.0",
+    "label": "M2-M0",
+    "mean_diff_folds": -0.005815781440781423,
+    "t": -0.9727861189595156,
+    "df": 14,
+    "p_nb": 0.34716840186543935,
+    "ci_lo": -0.013825897489811199,
+    "ci_hi": 0.0021543736215946215,
+    "n_patients": 150,
+    "J": 15,
+    "primary": true,
+    "p_holm": 1.0
+   }
+  },
+  "texture": {
+   "gate": {
+    "feature_set": "texture",
+    "orig_ba": 0.8177529686400545,
+    "pixel_shuffle_ba": 0.8231803349594088,
+    "blur_sigma2_ba": 0.7784461369428406,
+    "blur_sigma4_ba": 0.7540013523338406,
+    "gate_signal": true,
+    "gate_spatial": false,
+    "gate_degradation": true,
+    "n_folds": 15,
+    "pass": false,
+    "shuffle_minus_orig": {
+     "mean_diff": 0.005427366319354158,
+     "ci_lo": -0.030688622960758447,
+     "ci_hi": 0.04292539637081328,
+     "frac_below_zero": 0.3765,
+     "p_nb": 0.8673110501565024
+    },
+    "blur2_minus_orig": {
+     "mean_diff": -0.039306831697213725,
+     "ci_lo": -0.09002810609338581,
+     "ci_hi": 0.014337774158193567,
+     "frac_below_zero": 0.9218,
+     "p_nb": 0.11865317117896394
+    },
+    "blur4_minus_orig": {
+     "mean_diff": -0.06375161630621401,
+     "ci_lo": -0.11876164572361339,
+     "ci_hi": -0.00025147398485564045,
+     "frac_below_zero": 0.9758,
+     "p_nb": 0.12757124733921876
+    }
+   },
+   "ran_inference": true,
+   "headline_protocolA_BA": [
+    {
+     "feature_set": "texture",
+     "protocol": "A",
+     "metric": "balanced_accuracy",
+     "A": "M1_R4_SNR25.0",
+     "B": "M0_R4_SNR25.0",
+     "label": "M1-M0",
+     "mean_diff_folds": 0.008716355699367854,
+     "t": 0.5379258365203368,
+     "df": 14,
+     "p_nb": 0.5990761502307832,
+     "ci_lo": -0.006665456368384617,
+     "ci_hi": 0.021660675889440133,
+     "n_patients": 150,
+     "J": 15,
+     "primary": true,
+     "p_holm": 0.7829533375491605
+    },
+    {
+     "feature_set": "texture",
+     "protocol": "A",
+     "metric": "balanced_accuracy",
+     "A": "M2_R4_SNR25.0",
+     "B": "M0_R4_SNR25.0",
+     "label": "M2-M0",
+     "mean_diff_folds": 0.029862712110092074,
+     "t": 1.3012507816317385,
+     "df": 14,
+     "p_nb": 0.21418089261535633,
+     "ci_lo": 0.007597659321158163,
+     "ci_hi": 0.052832709838321355,
+     "n_patients": 150,
+     "J": 15,
+     "primary": true,
+     "p_holm": 0.642542677846069
+    },
+    {
+     "feature_set": "texture",
+     "protocol": "A",
+     "metric": "balanced_accuracy",
+     "A": "M2_R4_SNR25.0",
+     "B": "M1_R4_SNR25.0",
+     "label": "M2-M1",
+     "mean_diff_folds": 0.02114635641072422,
+     "t": 0.884284043592217,
+     "df": 14,
+     "p_nb": 0.39147666877458026,
+     "ci_lo": -0.003232593463521829,
+     "ci_hi": 0.04687429590390102,
+     "n_patients": 150,
+     "J": 15,
+     "primary": true,
+     "p_holm": 0.7829533375491605
+    }
+   ],
+   "m2_minus_m0": {
+    "feature_set": "texture",
+    "protocol": "A",
+    "metric": "balanced_accuracy",
+    "A": "M2_R4_SNR25.0",
+    "B": "M0_R4_SNR25.0",
+    "label": "M2-M0",
+    "mean_diff_folds": 0.029862712110092074,
+    "t": 1.3012507816317385,
+    "df": 14,
+    "p_nb": 0.21418089261535633,
+    "ci_lo": 0.007597659321158163,
+    "ci_hi": 0.052832709838321355,
+    "n_patients": 150,
+    "J": 15,
+    "primary": true,
+    "p_holm": 0.642542677846069
+   }
+  }
+ },
+ "gate_passed": [
+  "roi32"
+ ],
+ "verdict": "a feature set passed the gate but the M2-M0 difference remains null",
+ "allowed_claim": "the null survives for a spatially sensitive feature map; report TOST and MDE"
+}

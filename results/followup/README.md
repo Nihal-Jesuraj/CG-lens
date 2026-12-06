@@ -1,4 +1,4 @@
-# Follow-up analyses D1--D7
+# Follow-up analyses D1--D7 and F1
 
 These analyses were run **after** the primary results were known. They are post hoc /
 exploratory and do not change any frozen table or `results/hyperparams.json`. The paper
@@ -28,8 +28,22 @@ question in D1.
   slices peak before the 30-iteration cap.
 - Median final change: -0.020 (R=2), -0.037 (R=4), -0.035 (R=6), -0.031 (R=8) dB.
 - Worst final change: -0.15 dB (R=4); maximum peak-to-endpoint drop 1.1--2.6 dB.
-- Claim: the D1 mean hides a skewed distribution; the early IRLS iterates are the
-  best ones, and both the 30- and 150-iteration endpoints are worse.
+- Claim: the distribution is skewed; the early IRLS iterates are the best ones,
+  and both the 30- and 150-iteration endpoints are worse.
+
+### D1c -- early stopping at 3 or 5 outer iterations (`D1c_early_stopping.py`)
+
+Stopped M2 at 3 or 5 outer IRLS iterations on all 79 evaluation slices at 25 dB,
+for every R, and compared with the frozen 30-iteration result.
+
+- R=4: PSNR +0.79/+0.57 dB, SSIM +0.001/+0.002, ROI-NMSE slightly lower, and
+  99/157 matvecs versus 657.
+- The PSNR gain is positive at every R: +0.75/+0.50 (R=2), +0.53/+0.45 (R=6),
+  +0.14/+0.26 dB (R=8). SSIM is slightly higher at R=2/4 and 0.01--0.03 lower at
+  R=6/8.
+- Claim: 3--5 iterations are the best PSNR operating point measured, at 15--26%
+  of the frozen matvec cost; the 30-iteration endpoint is not the best
+  cost--fidelity point.
 
 ## D2 -- M2 mu-grid upper edge (`D2_mu_grid_extension.py`)
 
@@ -96,18 +110,43 @@ ADMM and Chambolle--Pock for anisotropic TV, plus complex phase/Rician simulatio
 - Self-tests pass: both solvers match a SLSQP reference objective to 6e-15, the
   constant fixed point to 6e-16, the noiseless phase magnitude to 1e-15, and the
   wavelet FISTA zero-lambda case to 4e-16.
-- At R=4, 25 dB on six slices: PSNR 30.53 (ADMM), 30.41 (PDHG), 30.77 (M2);
-  SSIM 0.925, 0.924, 0.911. The independent solvers reproduce M2's fidelity
-  (slightly lower PSNR, slightly higher SSIM because they do not smooth mu).
+- The first run inherited M2's lambda=0.01. D7b (`D7b_matched_lambda.py`)
+  re-tuned lambda separately for each solver on all 30 `recon_val` slices with the
+  frozen M2 grid and edge rule, then reran the six evaluation slices. Best lambda:
+  ADMM 3.16e-4, PDHG 1e-4 (its lower extension was worse).
+- With matched lambda, R=4, 25 dB, six slices: PSNR 31.59 (ADMM), 31.29 (PDHG),
+  30.77 (M2) dB; SSIM 0.853, 0.850, 0.911; ROI-NMSE 0.00407, 0.00424, 0.00467.
 - Phase + Rician noise (M1 baseline): +0.46 dB with the matched mask, -0.52 dB
   when simulation and reconstruction masks differ; noiseless phase +0.94 dB.
-- Claim: the independent solvers reproduce the fidelity trade-off; M2's small PSNR
-  edge (0.24--0.37 dB) coexists with lower SSIM and should not be read as proof
-  that the IRLS objective is better solved.
+- Claim: the earlier 0.24--0.37 dB PSNR deficit came from the inherited lambda,
+  not from IRLS solving TV better. With matched tuning the independent solvers
+  lead in PSNR and ROI-NMSE, while M2's 0.058--0.062 higher SSIM reflects stronger
+  smoothing. M2 is not the PSNR leader under matched tuning.
+
+## F1 -- spatially sensitive classifier (`F1_spatial_classifier.py`)
+
+Designed in `F1_DESIGN.md` and committed at `72be8f5` on 2026-12-05 13:39 +0530,
+before the run. Post hoc, not pre-registered. Same frozen folds, E4 PCA/tuning and
+QP SVM; only the features change. The ROI is the ground-truth mask bounding box
+plus 8 px, area-resized to 32x32 (oracle localisation).
+
+- ROI-crop gate: original 0.911, pixel-shuffled 0.641, blur sigma=2 0.904,
+  sigma=4 0.838; all three gates pass.
+- Texture gate (HOG+LBP+stats): original 0.818, pixel-shuffled 0.823; fails the
+  spatial gate and carries no evidential weight.
+- ROI-crop inference: M1-M0 +0.0001 [-0.0046, 0.0048]; M2-M0 -0.0058
+  [-0.0138, 0.0022]; M2-M1 -0.0059 [-0.0127, 0.0007]; all p_Holm=1.00.
+  All 12 Protocol A/B pairs are TOST-equivalent at +/-0.03; MDE 0.012--0.031 (A)
+  and 0.007--0.016 (B). Chance is rejected at the 1e-4 permutation floor.
+- Claim: the null survives a feature map that is demonstrably sensitive to spatial
+  structure, so it is not explained by a blind classifier. The oracle-localised
+  crop keeps this from being a claim about a deployed detector.
 
 ## Files
 
 Each script also writes a `D*_summary.json` with `status: post hoc / exploratory`.
 D4 additionally writes `D4_e4_chance.csv` and `D4_e4_equivalence.csv`; D7 writes
-`D7_selftest.json`, `D7_solver_reference.csv` and `D7_phase_rician.csv`.
+`D7_selftest.json`, `D7_solver_reference.csv` and `D7_phase_rician.csv`; D7b writes
+`D7b_lambda_tuning.csv`, `D7b_solver_reference.csv` and `D7b_summary.json`; D1c
+writes `D1c_early_stopping.csv` and `D1c_summary.json`; F1 writes `F1_*` tables.
 `make_fig3_extended.py` rebuilds Fig. 3 and writes `fig03_cases.csv`.

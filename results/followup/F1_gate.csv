@@ -1,0 +1,3 @@
+feature_set,orig_ba,pixel_shuffle_ba,blur_sigma2_ba,blur_sigma4_ba,gate_signal,gate_spatial,gate_degradation,n_folds,pass
+roi32,0.9111636897710258,0.6411020073664597,0.9034632016182051,0.838063016988896,True,True,True,15,True
+texture,0.8177529686400545,0.8231803349594088,0.7784461369428406,0.7540013523338406,True,False,True,15,False

@@ -1,0 +1,56 @@
+{
+ "status": "post hoc / exploratory",
+ "design": "lambda tuned separately for ADMM and PDHG on recon_val, same grid and edge rule as M2",
+ "R": 4,
+ "snr": 25.0,
+ "n_val": 30,
+ "n_eval": 6,
+ "best": {
+  "ADMM": {
+   "lam": 0.00031622776601683794,
+   "psnr_mean": 30.6438268374419
+  },
+  "PDHG": {
+   "lam": 0.0001,
+   "psnr_mean": 30.302553449124463
+  }
+ },
+ "summary": [
+  {
+   "solver": "ADMM",
+   "n": 6,
+   "psnr_mean": 31.590878462978463,
+   "psnr_sd": 1.673063046528605,
+   "ssim_mean": 0.8534506942083148,
+   "roi_nmse_mean": 0.0040660861227640776,
+   "lam": 0.00031622776601683794
+  },
+  {
+   "solver": "M2_committed",
+   "n": 6,
+   "psnr_mean": 30.77230549720368,
+   "psnr_sd": 1.6820044563537064,
+   "ssim_mean": 0.9113845773854652,
+   "roi_nmse_mean": 0.0046695690879820775,
+   "lam": 0.01
+  },
+  {
+   "solver": "PDHG",
+   "n": 6,
+   "psnr_mean": 31.294757825850287,
+   "psnr_sd": 1.5028071716447409,
+   "ssim_mean": 0.8497733120876982,
+   "roi_nmse_mean": 0.00424445350322951,
+   "lam": 0.0001
+  },
+  {
+   "solver": "zero_filled",
+   "n": 6,
+   "psnr_mean": 29.97063476681852,
+   "psnr_sd": 1.9549106850662183,
+   "ssim_mean": 0.7684227403282268,
+   "roi_nmse_mean": 0.005127625033488534,
+   "lam": NaN
+  }
+ ]
+}
