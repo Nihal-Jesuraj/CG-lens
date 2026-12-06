@@ -92,8 +92,9 @@ make reproduce-v3          # same as running the V3_*.py scripts in order
 make test                  # pytest
 make reproduce             # python run_all.py --n-jobs 4
 ```
-The v3 outputs are under `results/followup/` with a `V3_` prefix.  The
-`paper-v2` tag is immutable; v3 is a new manuscript revision whose results,
+The v3 outputs are under `results/followup/` with a `V3_` prefix.  The M2
+`mu`-grid edge extension is a separate stage (`V3_mu_extension.py`) in
+`make reproduce-v3`.  The `paper-v2` tag is immutable; v3 is a new manuscript revision whose results,
 tables and provenance are reported under `paper-v3`.  `make reproduce-v3`
 reruns every v3 stage and then rebuilds `V3_collected.json` and
 `report/v3_generated.tex`; `make reproduce` rebuilds the v2 and v3 tables from

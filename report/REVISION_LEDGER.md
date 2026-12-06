@@ -12,7 +12,7 @@ the explicitly labelled sensitivity analyses.
 | --- | --- | --- | --- |
 | QP vs libsvm dual objective | $1.8\times10^{-7}$ | `results/tables/table_validation.csv` | row `SVM_QP dual objective vs SVC (relative)` (1.762e-7, rounded) |
 | SMO vs libsvm dual objective | $3.8\times10^{-8}$ | `results/tables/table_validation.csv` | row `SVM_SMO dual objective vs SVC (relative)` (3.755e-8, rounded) |
-| Abstract length | 200 words | `report/CG_Lens_Project_Report.tex` | text between `\begin{abstract}` and `\end{abstract}` |
+| Abstract length | 177 words (plain whitespace count) | `report/CG_Lens_Project_Report.tex` | text between `\begin{abstract}` and `\end{abstract}` |
 | E4 chance test | $p<10^{-4}$ in all 8 primary condition/protocol cells | `results/followup/D4_e4_chance.csv` | `p_value` |
 | E4 TOST, Protocol A exceptions | $p=0.057$ (M0--M2), $p=0.062$ (M1--M2) | `results/followup/D4_e4_equivalence.csv` | `p_tost`, rows `protocol=A` |
 | E4 TOST, other pairs equivalent | 6/6 Protocol B, 4/6 Protocol A | `results/followup/D4_e4_equivalence.csv` | `tost_equivalent` |
@@ -76,6 +76,7 @@ post hoc or exploratory; none replaces a pre-declared result.
 | Claim | Value | Source |
 | --- | --- | --- |
 | M2 $\mu$ grid extension | $\mu=10^{-1}$ selected at $R=2,4$ (25 dB); validation PSNR $+0.389$, $+0.266$ dB | `results/followup/V3_m2_tuning_summary.json` |
+| M2 $\mu$ edge extension (once more) | at fixed $\lambda=10^{-2}$, $\mu=10^{-0.5}$ and $10^{0}$ give 33.47/33.16 dB at $R=2$ and 29.67/29.34 dB at $R=4$, below 33.69/30.25 dB at $\mu=10^{-1}$; the optimum stays interior | `results/followup/V3_mu_extension.csv`, `V3_mu_extension_summary.json` |
 | M2$^*$ validation-selected stop, 25 dB | $K^*=1,15,3,5,11,16$ at $R=2,4,6,8,12,16$ | `results/followup/V3_m2star_selection.csv` (`selected`, `K`) |
 | M2$^*$ PSNR / SSIM / ROI-NMSE, 25 dB | 34.01/0.908/0.0030; 30.28/0.844/0.0067; 29.11/0.833/0.0092; 27.75/0.786/0.0129; 25.61/0.710/0.0225; 24.14/0.629/0.0340 | `results/followup/V3_m2star.csv` |
 | M2$^*$ matvecs, 25 dB | 18.5, 155.9, 94.3, 177.3, 1251.9, 1862.7 at $R=2,4,6,8,12,16$ | `results/followup/V3_m2star.csv` (`matvecs`) |
@@ -108,9 +109,10 @@ post hoc or exploratory; none replaces a pre-declared result.
   manifest was last regenerated before the final v3 commit. The primary results remain
   those of commit `1045cbbc984d03f2952dd6830e922e0922a724b2`; the post hoc analyses
   above were added in the revision commits. The final manuscript commit is the one
-  tagged `paper-v3`; the bundle SHA-256 is in the final release report and the tag
-  annotation. A commit cannot record its own hash, so `results/env.json` names the
-  v3 design commit that HEAD pointed to when the manifest was regenerated.
+  tagged `paper-v3.1`; `paper-v3` is retained for provenance. The bundle SHA-256 is
+  recorded in `report/V3_RELEASE.md`. A commit cannot record its own hash, so
+  `results/env.json` names the v3 design commit that HEAD pointed to when the
+  manifest was regenerated.
 - The primary numbers were produced with NumPy 2.3.5, SciPy 1.16.3, pandas 2.3.3;
   the post hoc analyses were rerun with NumPy 2.5.4, SciPy 1.18.1, pandas 3.0.6.
   Re-execution is not guaranteed to be bit-identical.

@@ -131,6 +131,7 @@ def main():
         hhl=_read_json("V3_hhl_summary.json"),
         classification=_read_json("V3_highR_classification_summary.json"),
         segmentation=_read_json("V3_segmentation_pilot.json"),
+        mu_extension=_read_json("V3_mu_extension_summary.json"),
     )
     (OUT / "V3_collected.json").write_text(json.dumps(doc, indent=1))
 
@@ -148,6 +149,10 @@ def main():
     if h:
         print("\nHHL totals")
         print(pd.DataFrame(h["summary"])[["operator", "hhl_total_over_cg", "hhl_total_vt_over_cg"]].to_string(index=False))
+    m = doc["mu_extension"]
+    if m:
+        print("\nMu extension")
+        print(pd.DataFrame(m["summary"])[["R", "snr", "best_mu", "delta_vs_1e_1"]].to_string(index=False))
 
 
 if __name__ == "__main__":

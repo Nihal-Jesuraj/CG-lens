@@ -150,3 +150,23 @@ D4 additionally writes `D4_e4_chance.csv` and `D4_e4_equivalence.csv`; D7 writes
 `D7b_lambda_tuning.csv`, `D7b_solver_reference.csv` and `D7b_summary.json`; D1c
 writes `D1c_early_stopping.csv` and `D1c_summary.json`; F1 writes `F1_*` tables.
 `make_fig3_extended.py` rebuilds Fig. 3 and writes `fig03_cases.csv`.
+
+## V3 follow-ups (`V3_*.py`)
+
+Designed in `scripts/followup/V3_DESIGN.md`, which was committed before the v3 run;
+they are post hoc relative to the v2 primary results. All outputs use the `V3_`
+prefix and none changes a frozen v2 file.
+
+| Script | Purpose | Outputs |
+| --- | --- | --- |
+| `V3_recon.py --stage m2tune` | Re-tune M2 with `mu=1e-1`; tune M1 at R=12/16. | `V3_m2_tuning.csv`, `V3_highR_tuning.csv` |
+| `V3_mu_extension.py` | Extend the M2 `mu` grid once more (C3 edge rule). | `V3_mu_extension.csv`, `V3_mu_extension_summary.json` |
+| `V3_recon.py --stage wavelet` | Tune and evaluate wavelet-l1/FISTA. | `V3_wavelet*.csv/json` |
+| `V3_recon.py --stage m2star` | Validation-selected stop `K*`, frozen then evaluated. | `V3_m2star*.csv/json` |
+| `V3_recon.py --stage matched` | Matched-lambda ADMM/PDHG on all 79 slices. | `V3_matched*.csv/json` |
+| `V3_recon.py --stage highR` | R=12/16 reconstructions. | `V3_highR_recon.csv` |
+| `V3_classification.py` | E4 classifier at R=12/16 (Protocol A). | `V3_highR_classification*.csv/json` |
+| `V3_segmentation.py` | Segmentation pilot with the pre-fixed gate. | `V3_segmentation_pilot.*` |
+| `V3_quantum_diagnostics.py` | Stable rank, KTA, geometric difference. | `V3_quantum_diagnostics.*` |
+| `V3_hhl_cost.py` | HHL proxy with preparation and readout charged. | `V3_hhl_cost.csv`, `V3_hhl_summary.json` |
+| `V3_collect.py`, `V3_tables.py` | Roll-up and paper tables. | `V3_collected.json`, `v3_generated.tex` |

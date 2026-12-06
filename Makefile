@@ -19,6 +19,7 @@ reproduce:
 # M2* and the wavelet baseline supply the operating points used downstream.
 reproduce-v3:
 	$(PY) scripts/followup/V3_recon.py --stage m2tune --n-jobs 4
+	$(PY) scripts/followup/V3_mu_extension.py --n-jobs 4
 	$(PY) scripts/followup/V3_recon.py --stage wavelet --n-jobs 4
 	$(PY) scripts/followup/V3_recon.py --stage m2star --n-jobs 4
 	$(PY) scripts/followup/V3_recon.py --stage matched --n-jobs 4

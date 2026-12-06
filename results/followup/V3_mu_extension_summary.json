@@ -1,0 +1,37 @@
+{
+ "status": "post hoc / exploratory (v3 design C3 edge rule)",
+ "design": "V3_DESIGN.md",
+ "rule": "evaluate mu in {1e-1, 1e-0.5, 1e0} at the selected lambda on recon_val",
+ "summary": [
+  {
+   "R": 2,
+   "snr": 25.0,
+   "lam": 0.01,
+   "selected_mu": 0.1,
+   "best_mu": 0.1,
+   "best_psnr": 33.692276849347245,
+   "psnr_at_1e_1": 33.692276849347245,
+   "delta_vs_1e_1": 0.0,
+   "extended_psnr": {
+    "0.1": 33.692276849347245,
+    "0.3162": 33.4708644484868,
+    "1": 33.15714531177033
+   }
+  },
+  {
+   "R": 4,
+   "snr": 25.0,
+   "lam": 0.01,
+   "selected_mu": 0.1,
+   "best_mu": 0.1,
+   "best_psnr": 30.254978881982346,
+   "psnr_at_1e_1": 30.254978881982346,
+   "delta_vs_1e_1": 0.0,
+   "extended_psnr": {
+    "0.1": 30.254978881982346,
+    "0.3162": 29.665644401215573,
+    "1": 29.337068718914036
+   }
+  }
+ ]
+}
