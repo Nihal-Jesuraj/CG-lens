@@ -12,7 +12,7 @@ the explicitly labelled sensitivity analyses.
 | --- | --- | --- | --- |
 | QP vs libsvm dual objective | $1.8\times10^{-7}$ | `results/tables/table_validation.csv` | row `SVM_QP dual objective vs SVC (relative)` (1.762e-7, rounded) |
 | SMO vs libsvm dual objective | $3.8\times10^{-8}$ | `results/tables/table_validation.csv` | row `SVM_SMO dual objective vs SVC (relative)` (3.755e-8, rounded) |
-| Abstract length | 177 words (plain whitespace count) | `report/CG_Lens_Project_Report.tex` | text between `\begin{abstract}` and `\end{abstract}` |
+| Abstract length | 176 whitespace tokens (193 words with LaTeX markup expanded); both under the 200-word limit | `report/CG_Lens_Project_Report.tex` | text between `\begin{abstract}` and `\end{abstract}` |
 | E4 chance test | $p<10^{-4}$ in all 8 primary condition/protocol cells | `results/followup/D4_e4_chance.csv` | `p_value` |
 | E4 TOST, Protocol A exceptions | $p=0.057$ (M0--M2), $p=0.062$ (M1--M2) | `results/followup/D4_e4_equivalence.csv` | `p_tost`, rows `protocol=A` |
 | E4 TOST, other pairs equivalent | 6/6 Protocol B, 4/6 Protocol A | `results/followup/D4_e4_equivalence.csv` | `tost_equivalent` |

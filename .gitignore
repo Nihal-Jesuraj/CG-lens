@@ -11,3 +11,7 @@ results_pre_final/
 # Office lock files
 ~$*
 report/*.log
+report/*.aux
+report/*.out
+report/*.xdv
+report/build_out*.txt

@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import re
 import subprocess
+import tempfile
 from pathlib import Path
 
 import docx
@@ -21,7 +22,7 @@ from docx.shared import Inches, Pt, RGBColor
 HERE = Path(__file__).resolve().parent
 TEX = HERE / "CG_Lens_Project_Report.tex"
 AUX = HERE / "CG_Lens_Project_Report.aux"
-TMP_TEX = Path("/private/tmp/cg_docx_body.tex")
+TMP_TEX = Path(tempfile.gettempdir()) / "cg_docx_body.tex"
 OUT_DOCX = HERE / "CG_Lens_Project_Report.docx"
 
 TITLE = (
@@ -214,7 +215,7 @@ def main() -> None:
 
     body = re.sub(r"\\includegraphics\[([^\]]*)\]", width, body)
 
-    TMP_TEX.write_text(body)
+    TMP_TEX.write_text(body, encoding="utf-8")
     subprocess.run(
         [
             "pandoc",
@@ -229,6 +230,7 @@ def main() -> None:
             str(OUT_DOCX),
         ],
         check=True,
+        cwd=HERE,
     )
     style_docx()
 
