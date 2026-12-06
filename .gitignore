@@ -19,3 +19,8 @@ report/build_out*.txt
 report/edits/
 results/followup/seg_models/
 results/followup/*.log
+
+# Internal working notes and distribution bundles (kept local, never published)
+CLAUDE_HANDOFF.md
+TODO_AUTHORS.md
+*.bundle
