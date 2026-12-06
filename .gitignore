@@ -15,3 +15,7 @@ report/*.aux
 report/*.out
 report/*.xdv
 report/build_out*.txt
+
+report/edits/
+results/followup/seg_models/
+results/followup/*.log
