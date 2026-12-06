@@ -12,7 +12,7 @@ the explicitly labelled sensitivity analyses.
 | --- | --- | --- | --- |
 | QP vs libsvm dual objective | $1.8\times10^{-7}$ | `results/tables/table_validation.csv` | row `SVM_QP dual objective vs SVC (relative)` (1.762e-7, rounded) |
 | SMO vs libsvm dual objective | $3.8\times10^{-8}$ | `results/tables/table_validation.csv` | row `SVM_SMO dual objective vs SVC (relative)` (3.755e-8, rounded) |
-| Abstract length | 250 words | `report/CG_Lens_Project_Report.tex` | text between `\begin{abstract}` and `\end{abstract}` |
+| Abstract length | 200 words | `report/CG_Lens_Project_Report.tex` | text between `\begin{abstract}` and `\end{abstract}` |
 | E4 chance test | $p<10^{-4}$ in all 8 primary condition/protocol cells | `results/followup/D4_e4_chance.csv` | `p_value` |
 | E4 TOST, Protocol A exceptions | $p=0.057$ (M0--M2), $p=0.062$ (M1--M2) | `results/followup/D4_e4_equivalence.csv` | `p_tost`, rows `protocol=A` |
 | E4 TOST, other pairs equivalent | 6/6 Protocol B, 4/6 Protocol A | `results/followup/D4_e4_equivalence.csv` | `tost_equivalent` |
@@ -66,6 +66,30 @@ experiment was run. It is post hoc and not pre-registered.
 | F1 chance test | $p<10^{-4}$ (10,000-permutation floor) in every condition and protocol | `results/followup/F1_chance_roi32.csv` (`p_perm_two_sided`) |
 | F1 texture exploratory comparison | M2$-$M0 $+0.0299$ [0.0076, 0.0528], $p_{\mathrm{Holm}}=0.64$; gate-failed, no evidential weight | `results/followup/F1_primary_texture.csv` |
 
+## v3 post hoc analyses
+
+The v3 design and claim-to-experiment matrix were committed in
+`scripts/followup/V3_DESIGN.md` at `264ed425ae6ebcbe9d43df191e1054ceff978dcb`
+(2026-12-06 12:32:54 +0530), before any v3 run. Everything in this section is
+post hoc or exploratory; none replaces a pre-declared result.
+
+| Claim | Value | Source |
+| --- | --- | --- |
+| M2 $\mu$ grid extension | $\mu=10^{-1}$ selected at $R=2,4$ (25 dB); validation PSNR $+0.389$, $+0.266$ dB | `results/followup/V3_m2_tuning_summary.json` |
+| M2$^*$ validation-selected stop, 25 dB | $K^*=1,15,3,5,11,16$ at $R=2,4,6,8,12,16$ | `results/followup/V3_m2star_selection.csv` (`selected`, `K`) |
+| M2$^*$ PSNR / SSIM / ROI-NMSE, 25 dB | 34.01/0.908/0.0030; 30.28/0.844/0.0067; 29.11/0.833/0.0092; 27.75/0.786/0.0129; 25.61/0.710/0.0225; 24.14/0.629/0.0340 | `results/followup/V3_m2star.csv` |
+| M2$^*$ matvecs, 25 dB | 18.5, 155.9, 94.3, 177.3, 1251.9, 1862.7 at $R=2,4,6,8,12,16$ | `results/followup/V3_m2star.csv` (`matvecs`) |
+| Wavelet-$\ell_1$ FISTA, 25 dB | PSNR 32.21/29.38/27.72/26.13/23.17/21.82; SSIM 0.904/0.863/0.793/0.699/0.490/0.385 | `results/followup/V3_wavelet_summary.json`, `V3_wavelet.csv` |
+| Wavelet-$\ell_1$ matvecs | 800/720/608/607/781/800 at $R=2,4,6,8,12,16$ | `results/followup/V3_wavelet.csv` (`matvecs`) |
+| Matched-$\lambda$ ADMM, 25 dB | PSNR 33.76/30.76/28.98/27.71; SSIM 0.892/0.852/0.825/0.776 at $R=2,4,6,8$ | `results/followup/V3_matched_solvers.csv` |
+| Matched-$\lambda$ PDHG, 25 dB | PSNR 33.58/30.41/28.54/27.24; SSIM 0.884/0.843/0.813/0.780 at $R=2,4,6,8$ | `results/followup/V3_matched_solvers.csv` |
+| Matched solver cost | ADMM 6.4/8.1/9.4/10.7 s per slice; PDHG 2.1--2.4 s | `results/followup/V3_matched_solvers.csv` (`wall_s`) |
+| High-$R$ reconstruction, 25 dB | $R=12$: M0 22.39, M2$^*$ 25.61, wavelet 23.17 dB; $R=16$: 21.48, 24.14, 21.82 dB | `results/followup/V3_highR_recon.csv` |
+| High-$R$ classification (Protocol A, RBF) | original 0.629; $R=12$ M0/M2$^*$/wavelet 0.662/0.649/0.654; $R=16$ 0.663/0.650/0.651; all paired intervals cover zero, MDE 0.075--0.119 | `results/followup/V3_highR_classification_summary.json` |
+| Segmentation pilot gate | mean Dice 0.315 (SD 0.250), fold range 0.233, min 0.190, HD95 38.2 px; gate not passed | `results/followup/V3_segmentation_pilot.json` (`gate`) |
+| Quantum kernel diagnostics | representative fold: ZZ/RBF stable rank 1.044/1.007, KTA 0.0201/0.0087, geometric difference 125.3; range 125--136 | `results/followup/V3_quantum_diagnostics.csv` |
+| HHL cost with preparation and readout charged | total/CG ratio $6.6\times10^{3}$, $2.3\times10^{4}$, $6.2\times10^{5}$, $2.0\times10^{7}$, $1.3\times10^{3}$; unchanged order of magnitude | `results/followup/V3_hhl_cost.csv`, `V3_hhl_summary.json` |
+
 ## Frozen values confirmed unchanged
 
 | Quantity | Value | Source |
@@ -79,14 +103,14 @@ experiment was run. It is post hoc and not pre-registered.
 
 ## Provenance notes
 
-- `results/manifest.json` hashes 164 result files and records the F1 design commit
-  `72be8f5e042fecc0601228e50c12cbb1cb0e5b47` in `results/env.json`, because the
-  manifest was last regenerated before the final commit. The primary results remain
+- `results/manifest.json` hashes 201 result files and records the v3 design commit
+  `264ed425ae6ebcbe9d43df191e1054ceff978dcb` in `results/env.json`, because the
+  manifest was last regenerated before the final v3 commit. The primary results remain
   those of commit `1045cbbc984d03f2952dd6830e922e0922a724b2`; the post hoc analyses
   above were added in the revision commits. The final manuscript commit is the one
-  tagged `paper-v2`; the bundle SHA-256 is in the final release report and the tag
+  tagged `paper-v3`; the bundle SHA-256 is in the final release report and the tag
   annotation. A commit cannot record its own hash, so `results/env.json` names the
-  F1 design commit that HEAD pointed to when the manifest was regenerated.
+  v3 design commit that HEAD pointed to when the manifest was regenerated.
 - The primary numbers were produced with NumPy 2.3.5, SciPy 1.16.3, pandas 2.3.3;
   the post hoc analyses were rerun with NumPy 2.5.4, SciPy 1.18.1, pandas 3.0.6.
   Re-execution is not guaranteed to be bit-identical.

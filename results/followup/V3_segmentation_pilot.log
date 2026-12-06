@@ -1,0 +1,29 @@
+segmentation pilot: 5 folds, 294 slices, device=mps
+  fold 0 epoch 1/20 loss 1.7392
+  fold 0 epoch 10/20 loss 1.1873
+  fold 0 epoch 20/20 loss 0.9886
+  fold 1 epoch 1/20 loss 1.7894
+  fold 1 epoch 10/20 loss 1.2424
+  fold 1 epoch 20/20 loss 0.9209
+  fold 2 epoch 1/20 loss 1.7333
+  fold 2 epoch 10/20 loss 1.2684
+  fold 2 epoch 20/20 loss 1.0002
+  fold 3 epoch 1/20 loss 1.7354
+  fold 3 epoch 10/20 loss 1.2317
+  fold 3 epoch 20/20 loss 1.0156
+  fold 4 epoch 1/20 loss 1.7286
+  fold 4 epoch 10/20 loss 1.3707
+  fold 4 epoch 20/20 loss 1.0768
+{
+  "mean_dice": 0.3154005923452366,
+  "dice_sd": 0.24975155274595726,
+  "fold_min": 0.19021972410362104,
+  "fold_max": 0.42324140262256854,
+  "fold_range": 0.2330216785189475,
+  "mean_hd95": 38.23803084369156,
+  "gate_dice": 0.6,
+  "gate_range": 0.15,
+  "gate_floor": 0.45,
+  "passed": false
+}
+pilot done in 169.8s

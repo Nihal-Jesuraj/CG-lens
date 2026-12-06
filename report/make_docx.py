@@ -47,7 +47,7 @@ Bengaluru, India
 \end{center}
 
 \begin{center}
-Course 22MAT220 Mathematics for Computing III · Date: November 2026
+Course 22MAT220 Mathematics for Computing III · Date: December 2026
 \end{center}
 """
 
@@ -111,6 +111,8 @@ def main() -> None:
     labels = read_labels()
     body = tex.split(r"\begin{document}", 1)[1].split(r"\end{document}", 1)[0]
 
+    body = re.sub(r"\\thanks\{(?:[^{}]|\{[^{}]*\})*\}", "", body)
+    body = re.sub(r"\\input\{([^}]+)\}", lambda m: (HERE / m.group(1)).read_text(), body)
     body = re.sub(r"\\title\{.*?\}\s*", "", body, count=1, flags=re.S)
     body = re.sub(r"\\author\{.*?\n\}\s*", lambda m: AUTHOR, body, count=1, flags=re.S)
     body = body.replace(r"\maketitle", "")

@@ -1,0 +1,82 @@
+{
+ "status": "post hoc / exploratory (v3 design committed before run)",
+ "design": "V3_DESIGN.md",
+ "eps": 1e-06,
+ "prefactor_grid": [
+  0.1,
+  1.0,
+  10.0
+ ],
+ "baseline": {
+  "c_prep": 1.0,
+  "c_read": 1.0
+ },
+ "summary": [
+  {
+   "operator": "32x32",
+   "N": 1024,
+   "kappa": 17.944723516625807,
+   "cg_work_proxy": 491520.0,
+   "hhl_depth_proxy": 3220131020.881433,
+   "state_prep_proxy": 1048576.0,
+   "readout_proxy": 1024.0,
+   "hhl_total_proxy": 3221180620.881433,
+   "hhl_total_over_cg": 6553.508750165676,
+   "hhl_total_vt_over_cg": 367.2217512334352
+  },
+  {
+   "operator": "32x32",
+   "N": 1024,
+   "kappa": 44.66241719072539,
+   "cg_work_proxy": 880640.0,
+   "hhl_depth_proxy": 19947315093.184032,
+   "state_prep_proxy": 1048576.0,
+   "readout_proxy": 1024.0,
+   "hhl_total_proxy": 19948364693.184032,
+   "hhl_total_over_cg": 22652.121971729688,
+   "hhl_total_vt_over_cg": 508.35048590485775
+  },
+  {
+   "operator": "32x32",
+   "N": 1024,
+   "kappa": 404.5467167603712,
+   "cg_work_proxy": 2631680.0,
+   "hhl_depth_proxy": 1636580460415.9602,
+   "state_prep_proxy": 1048576.0,
+   "readout_proxy": 1024.0,
+   "hhl_total_proxy": 1636581510015.9602,
+   "hhl_total_over_cg": 621877.0937256658,
+   "hhl_total_vt_over_cg": 1537.6173271840469
+  },
+  {
+   "operator": "32x32",
+   "N": 1024,
+   "kappa": 4019.495217526536,
+   "cg_work_proxy": 8110080.0,
+   "hhl_depth_proxy": 161563418037187.0,
+   "state_prep_proxy": 1048576.0,
+   "readout_proxy": 1024.0,
+   "hhl_total_proxy": 161563419086787.0,
+   "hhl_total_over_cg": 19921310.158073287,
+   "hhl_total_vt_over_cg": 4956.3015130880785
+  },
+  {
+   "operator": "128x128",
+   "N": 16384,
+   "kappa": 32.49044500239292,
+   "cg_work_proxy": 11927552.0,
+   "hhl_depth_proxy": 14778806230.349266,
+   "state_prep_proxy": 268435456.0,
+   "readout_proxy": 16384.0,
+   "hhl_total_proxy": 15047258070.349266,
+   "hhl_total_over_cg": 1261.5545981563748,
+   "hhl_total_vt_over_cg": 60.64262558096589
+  }
+ ],
+ "conclusion": "Charging state preparation and readout does not close the gap at either size; the total HHL proxy is larger than the CG work proxy in every prefactor cell reported. This is a gate-count argument, not a runtime measurement.",
+ "caveats": [
+  "No quantum hardware or quantum reconstruction simulation is used.",
+  "The prefactors are dimensionless gate-count units, not seconds.",
+  "The CG side is the hand-written solver at a fixed tolerance, not an optimised classical baseline."
+ ]
+}

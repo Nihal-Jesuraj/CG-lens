@@ -5,7 +5,7 @@ resolved in the paper.
 
 1. **Persistent repository DOI (optional).** The source is public at
    https://github.com/Nihal-Jesuraj/CG-lens and the reported run is identified by
-   the commit hash recorded in the paper and by the `paper-v2` tag. If a citable
+   the commit hash recorded in the paper and by the `paper-v3` tag. If a citable
    archive DOI is required, deposit `CG-lens-paper.bundle` (or the repository)
    with Zenodo and add the DOI to the *Reproducibility and Data Availability*
    section.

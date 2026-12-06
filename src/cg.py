@@ -63,13 +63,22 @@ def cg(matvec, b, x0=None, rtol=None, maxit=None, callback=None):
 
 
 def check_symmetry(matvec, shape, trials=5, seed=0, tol=1e-10):
-    """True if |u^T(Hv) - v^T(Hu)| <= tol*(|u^T(Hv)| + |v^T(Hu)|) for random real u, v. Independent of SPD."""
+    """True if |u^T(Hv) - v^T(Hu)| is small relative to the operator scale.
+
+    The test is independent of SPD.  A pure relative test is unreliable when
+    ``u^T H v`` is near zero because of cancellation: a well-conditioned
+    symmetric operator can then fail on floating-point round-off.  The
+    absolute floor ``1e-12 * (||Hu|| ||v|| + ||Hv|| ||u||)`` removes that
+    failure mode without accepting a visibly asymmetric operator.
+    """
     rng = np.random.default_rng(seed)
     shape = (shape,) if isinstance(shape, int) else tuple(shape)
     for _ in range(trials):
         u, v = rng.standard_normal(shape), rng.standard_normal(shape)
-        a, b = float(np.vdot(u, matvec(v))), float(np.vdot(v, matvec(u)))
-        if abs(a - b) > tol * (abs(a) + abs(b)):
+        hu, hv = matvec(u), matvec(v)
+        a, b = float(np.vdot(u, hv)), float(np.vdot(v, hu))
+        floor = 1e-12 * (np.linalg.norm(hu) * np.linalg.norm(v) + np.linalg.norm(hv) * np.linalg.norm(u))
+        if abs(a - b) > tol * (abs(a) + abs(b)) + floor:
             return False
     return True
 

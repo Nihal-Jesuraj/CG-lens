@@ -41,7 +41,7 @@ PLAN_v4 §3 uses dHash Hamming distance ≤ 6, drops cross-class matches, and me
 ## Pre-registration and history
 
 - The public repository is https://github.com/Nihal-Jesuraj/CG-lens. The E9 analysis plan is an internal pre-registration, not an independent registration. It is recorded as the tags `e9-prereg` (commit `f9da241`) and `e9-prereg-amendment-1` (commit `a362a38`), both of which precede the E9 results commit.
-- The primary results correspond to commit `1045cbbc984d03f2952dd6830e922e0922a724b2`; the tag `paper-v2` marks the final manuscript archive (including the post hoc analyses and F1), while `paper-v1` remains at `469a992d92c6d8e0d67e38e7a6ae7248a3923083`. `CG-lens-paper.bundle` is an incremental git bundle to be applied on top of public commit `8348883`; clone the public repository first and then `git fetch CG-lens-paper.bundle main`. The bundle SHA-256 and final commit are recorded in the release report and `PROVENANCE.md`.
+- The primary results correspond to commit `1045cbbc984d03f2952dd6830e922e0922a724b2`; the tag `paper-v3` marks the final manuscript archive (including the post hoc analyses, F1 and the v3 extensions), while `paper-v2` and `paper-v1` remain at `9323c1be7b9a36c9f114ecfd56d55c5e6ea40fb9` and `469a992d92c6d8e0d67e38e7a6ae7248a3923083`. `CG-lens-paper.bundle` is an incremental git bundle to be applied on top of public commit `8348883`; clone the public repository first and then `git fetch CG-lens-paper.bundle main`. The bundle SHA-256 and final commit are recorded in the release report and `PROVENANCE.md`.
 - History before 2026-11-23 is unavailable. The earlier full pipeline run used source commit `e1cce40`; the full E8 experiment used `af3da72`. These identifiers are recorded for provenance and cannot be checked without the original repository.
 
 ## Tests
@@ -83,6 +83,21 @@ python run_all.py --quick --synthetic             # smoke test on generated data
 python run_all.py --audit-only                    # stop after the dataset audit
 ```
 Changing a frozen file (`hyperparams.json`) needs `python run_all.py --refreeze --reason "..."` and re-runs everything downstream.
+
+### v3 follow-ups
+The v3 design and claim matrix is `scripts/followup/V3_DESIGN.md`.  After the
+primary results exist, reproduce the v3 analyses with
+```bash
+make reproduce-v3          # same as running the V3_*.py scripts in order
+make test                  # pytest
+make reproduce             # python run_all.py --n-jobs 4
+```
+The v3 outputs are under `results/followup/` with a `V3_` prefix.  The
+`paper-v2` tag is immutable; v3 is a new manuscript revision whose results,
+tables and provenance are reported under `paper-v3`.  `make reproduce-v3`
+reruns every v3 stage and then rebuilds `V3_collected.json` and
+`report/v3_generated.tex`; `make reproduce` rebuilds the v2 and v3 tables from
+the committed outputs without rerunning the post hoc experiments.
 
 ## Limitations stated by the code (config.LIMITATIONS)
 - Synthetic k-space from magnitude images; single coil; no phase or scanner physics.
