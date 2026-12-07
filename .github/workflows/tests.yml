@@ -30,6 +30,5 @@ jobs:
           exit "$status"
       - name: Check generated v3 table
         run: |
-          python scripts/followup/V3_collect.py
           python scripts/followup/V3_tables.py
           git diff --exit-code -- report/v3_generated.tex

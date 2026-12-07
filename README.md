@@ -117,7 +117,7 @@ The v3 design and claim matrix is `scripts/followup/V3_DESIGN.md`.  After the
 primary results exist, reproduce the v3 analyses with
 ```bash
 make reproduce-v3          # same as running the V3_*.py scripts in order
-make reproduce-tables      # re-collect committed outputs; diff v3_generated.tex
+make reproduce-tables      # regenerate v3_generated.tex; diff against commit
 make test                  # pytest
 make reproduce             # python run_all.py --n-jobs 4
 ```
@@ -128,8 +128,9 @@ revision is `paper-v3.2` (`paper-v3.1` and `paper-v3` are retained for
 provenance).  `make reproduce-v3` reruns every v3 stage and then rebuilds
 `V3_collected.json` and `report/v3_generated.tex`; `make reproduce` reruns the
 primary pipeline and rebuilds the v2 and v3 tables.  `make reproduce-tables`
-only re-collects the committed outputs and checks that
-`report/v3_generated.tex` is unchanged, so it runs in CI without the dataset.
+only regenerates `report/v3_generated.tex` from the committed
+`V3_collected.json` and checks that it is unchanged, so it runs in CI without
+the dataset.
 
 ## Limitations stated by the code (config.LIMITATIONS)
 - Synthetic k-space from magnitude images; single coil; no phase or scanner physics.

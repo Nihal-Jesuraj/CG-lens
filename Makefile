@@ -14,10 +14,10 @@ reproduce:
 	$(PY) scripts/followup/V3_tables.py
 	$(PY) scripts/write_env.py
 
-# Table-only check: no dataset and no experiment rerun.  Fails if the
-# committed generated table drifts from the committed v3 outputs.  CI uses this.
+# Table-only check: no dataset, no experiment rerun, no tracked-file writes
+# beyond the generated table.  Fails if the committed table drifts from the
+# committed V3_collected.json.  CI uses this.
 reproduce-tables:
-	$(PY) scripts/followup/V3_collect.py
 	$(PY) scripts/followup/V3_tables.py
 	git diff --exit-code -- report/v3_generated.tex
 
