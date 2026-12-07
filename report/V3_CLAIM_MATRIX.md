@@ -1,6 +1,6 @@
 # V3 claim matrix (post-run)
 
-**Status:** post-run companion to `scripts/followup/V3_DESIGN.md`. The pre-run design fixed C1–C9 before the v3 runs; this file records what the runs actually showed, the evidence tier, the exact wording the paper may use, and the residual risk. The v2 manuscript is **not pre-registered**. `paper-v2` is immutable; `paper-v3` is the new revision. Draft date: **2026-12-06**.
+**Status:** post-run companion to `scripts/followup/V3_DESIGN.md`. The pre-run design fixed C1–C9 before the v3 runs; this file records what the runs actually showed, the evidence tier, the exact wording the paper may use, and the residual risk. The v2 manuscript is **not pre-registered**. `paper-v2` is immutable; `paper-v3.2` is the current revision (`paper-v3` and `paper-v3.1` are retained for provenance). Draft date: **2026-12-06**; v3.2 wording fixes added 2026-12-07.
 
 **Provenance of the "pre-declared" label.** This checkout *is* a git repository. `git log` shows `264ed42 "v3 design: claim-to-experiment matrix committed before v3 runs"` as the parent of `f52b820 "v3: matched TV baselines, high-R stress test, segmentation pilot, and quantum diagnostics"`; the tags are `paper-v1`, `paper-v2` (`9323c1b`) and `paper-v3` (`f52b820`). The v3 design therefore precedes the v3 run: C1–C4 are **pre-declared relative to v3**, and **post hoc relative to v2**. Do not call v2 or v3 "pre-registered".
 

@@ -69,7 +69,7 @@ PLAN_v4 §3 uses dHash Hamming distance ≤ 6, drops cross-class matches, and me
   git bundle list-heads CG-lens-paper.bundle
   git fetch CG-lens-paper.bundle 'refs/tags/*:refs/tags/*'
   ```
-  The bundle stores a tag ref, not `main`, so `git fetch CG-lens-paper.bundle main` fails. The SHA-256 is recorded in `report/V3_RELEASE.md`.
+  The bundle stores a tag ref, not `main`, so `git fetch CG-lens-paper.bundle main` fails. The SHA-256 is published alongside the bundle; `report/V3_RELEASE.md` records the tag and base commit.
 - History before 2026-11-23 is unavailable. The earlier full pipeline run used source commit `e1cce40`; the full E8 experiment used `af3da72`. These identifiers are recorded for provenance and cannot be checked without the original repository.
 
 ## Tests
