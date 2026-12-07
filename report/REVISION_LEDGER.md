@@ -104,15 +104,15 @@ post hoc or exploratory; none replaces a pre-declared result.
 
 ## Provenance notes
 
-- `results/manifest.json` hashes 201 result files and records the v3 design commit
-  `264ed425ae6ebcbe9d43df191e1054ceff978dcb` in `results/env.json`, because the
-  manifest was last regenerated before the final v3 commit. The primary results remain
-  those of commit `1045cbbc984d03f2952dd6830e922e0922a724b2`; the post hoc analyses
-  above were added in the revision commits. The final manuscript commit is the one
-  tagged `paper-v3.1`; `paper-v3` is retained for provenance. The bundle SHA-256 is
-  recorded in `report/V3_RELEASE.md`. A commit cannot record its own hash, so
-  `results/env.json` names the v3 design commit that HEAD pointed to when the
-  manifest was regenerated.
+- `results/manifest.json` hashes 201 result files. `results/env.json:git_commit` is
+  `7bdadf10c54110b69a6376ff135a6b706181ca34`, the v3.1 results commit whose outputs
+  were hashed when the manifest was last regenerated; the v3 design commit is
+  `264ed425ae6ebcbe9d43df191e1054ceff978dcb` and is verified in git history. The
+  primary results remain those of commit `1045cbbc984d03f2952dd6830e922e0922a724b2`;
+  the post hoc analyses above were added in the revision commits. The current
+  manuscript commit is the one tagged `paper-v3.2`; `paper-v3.1` and `paper-v3` are
+  retained for provenance. The bundle SHA-256 is recorded in `report/V3_RELEASE.md`.
+  A commit cannot record its own hash, so the digest is recorded at `HEAD`.
 - The primary numbers were produced with NumPy 2.3.5, SciPy 1.16.3, pandas 2.3.3;
   the post hoc analyses were rerun with NumPy 2.5.4, SciPy 1.18.1, pandas 3.0.6.
   Re-execution is not guaranteed to be bit-identical.

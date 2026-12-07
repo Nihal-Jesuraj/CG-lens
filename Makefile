@@ -1,18 +1,25 @@
 PY ?= python3
 
-.PHONY: test reproduce reproduce-v3
+.PHONY: test reproduce reproduce-v3 reproduce-tables
 
 test:
 	$(PY) -m pytest -q
 
 # Full primary pipeline (frozen data and hyperparameters).  See README.md.
 # The v3 stages are not rerun here because they are post hoc; this target
-# rebuilds the v2 and v3 tables from the committed v3 outputs.
+# reruns the primary pipeline and rebuilds the v2 and v3 tables.
 reproduce:
 	$(PY) run_all.py --n-jobs 4
 	$(PY) scripts/followup/V3_collect.py
 	$(PY) scripts/followup/V3_tables.py
 	$(PY) scripts/write_env.py
+
+# Table-only check: no dataset and no experiment rerun.  Fails if the
+# committed generated table drifts from the committed v3 outputs.  CI uses this.
+reproduce-tables:
+	$(PY) scripts/followup/V3_collect.py
+	$(PY) scripts/followup/V3_tables.py
+	git diff --exit-code -- report/v3_generated.tex
 
 # v3 follow-ups.  Requires the primary results to exist.  The design and claim
 # matrix are in scripts/followup/V3_DESIGN.md; the stage order matters because

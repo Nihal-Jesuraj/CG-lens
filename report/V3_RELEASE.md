@@ -1,7 +1,7 @@
-# v3.1 release record
+# v3.2 release record
 
-This file records the artifacts of the corrected v3 revision. `paper-v3` is
-kept for provenance and is **not** moved; `paper-v3.1` is the corrected
+This file records the current manuscript artifact. `paper-v3` and `paper-v3.1`
+are retained for provenance and are **not** moved; `paper-v3.2` is the current
 artifact.
 
 ## Tags and commits
@@ -11,10 +11,33 @@ artifact.
 | `paper-v1` | `469a992` | first submitted version |
 | `paper-v2` | `9323c1b` | immutable v2 manuscript |
 | `paper-v3` | `f52b820` | v3 results, but still contains the R=12/16 contradiction and the "removed the clipping" wording |
-| `paper-v3.1` | `fb10b90` | corrected v3 manuscript, rebuilt PDF/DOCX |
+| `paper-v3.1` | `fb10b90` | corrected v3 manuscript (μ extension, R=12/16, aggregation, Protocol A), rebuilt PDF/DOCX |
+| `paper-v3.2` | this commit | v3.1 plus the early-stopping wording, wavelet SSIM caveat, and release-provenance fixes |
 
 Base of the bundle: `83488830b58d6d36a9bdd9bca3be3bd98411d99c`, the public
-`origin/main` at the start of the v3 layer (18 commits are carried).
+`origin/main` at the start of the v3 layer.
+
+## What v3.2 changed
+
+- Corrected "early stopping matters most at high acceleration." At R=12/16 the
+  selected stop is K*=11/16, which is **later** than K=3; the gain over the
+  30-iteration endpoint is ≈0. The accurate statement is that the fixed K=3
+  rule under-stops at high acceleration and K* is 0.67/0.76 dB above it. No
+  numbers changed.
+- Added the wavelet-ℓ1 R=4 SSIM result to the main solver paragraph
+  (0.863 versus 0.844 for M2*, despite 0.90 dB lower PSNR).
+- Scoped the high-R wavelet gap correctly: 2.4/2.3 dB below M2* at R=12/16,
+  not the 0.9 dB minimum from R=4.
+- Synced the allowed-claim list in `V3_CLAIM_MATRIX.md` with the corrected C3
+  and C1b rows (the old "still at the grid edge" sentence is gone).
+- Fixed the matched-tuning `split` label in `V3_recon.py`; future reruns label
+  tuning rows `recon_val`. The committed v3.1 CSV keeps the old label and is
+  disclosed in the claim matrix.
+- Corrected the README version table and the bundle fetch command. The bundle
+  stores a tag ref, not `main`, so the old `git fetch ... main` command fails.
+- Published `paper-v1`, `paper-v2`, and `paper-v3` on `origin`.
+- Added a table-regeneration check (`make reproduce-tables`) to CI.
+- Rebuilt the PDF (22 pages) and DOCX (17 tables, 12 inline figures).
 
 ## What v3.1 changed
 
@@ -41,32 +64,31 @@ Base of the bundle: `83488830b58d6d36a9bdd9bca3be3bd98411d99c`, the public
 
 | Check | Result |
 | --- | --- |
-| `python -m pytest -q` | 142 passed, 3 warnings (112 s) |
-| `python scripts/followup/V3_collect.py` | `V3_collected.json` includes `mu_extension` |
-| `python scripts/followup/V3_tables.py` | `report/v3_generated.tex` regenerated; content identical (line endings only) |
-| PDF build (Tectonic 0.17.0) | 22 pages, exit 0, no LaTeX/reference errors (underfull-box warnings only) |
-| PDF text probes | contains "interior optimum", "classifier (Protocol A)", "0.67", "0.76"; does not contain "does not transfer to R" |
-| DOCX build | 12 inline figures, 17 tables, 2.37 MB |
+| `python -m pytest -q` | 142 passed, 3 warnings |
+| `make reproduce-tables` | `report/v3_generated.tex` unchanged |
+| PDF build (Tectonic 0.17.0) | 22 pages, exit 0, no undefined references |
+| PDF text probes | contains "under-stops", "also has higher SSIM", "2.4 and 2.3"; no "early stopping matters most" |
+| DOCX build (pandoc 3.8) | 12 inline figures, 17 tables, 2.36 MB |
 
-Tectonic and pandoc are not vendored in the repository; both were used from
-portable downloads because neither TeX nor pandoc was installed on the build
-machine. `make reproduce` still targets the analysis, not the typesetting.
+Tectonic and pandoc are not vendored in the repository. `make reproduce` still
+targets the analysis, not the typesetting.
 
 ## Bundle
 
-- File: `CG-lens-paper.bundle` (15,343,913 bytes)
-- Created with `git bundle create CG-lens-paper.bundle 8348883..paper-v3.1`
+- File: `CG-lens-paper.bundle`
+- Created with `git bundle create CG-lens-paper.bundle 8348883..paper-v3.2`
 - `git bundle verify` reports it is okay and requires
   `83488830b58d6d36a9bdd9bca3be3bd98411d99c`
-- SHA-256: `F67EE1A5211ACD7E8E4E811B64BA705F18207DFEB1C42EA1808E79E1D9F78A28`
+- `git bundle list-heads` shows `refs/tags/paper-v3.2`
+- SHA-256: published alongside the bundle and recorded in the `HEAD` version of
+  this file.
 
-A bundle cannot contain the digest of itself, so this file is committed after
-the bundle is built and is not part of the bundle; it lives at `HEAD`, while
-`paper-v3.1` names the manuscript commit. Re-derive the digest with
-`Get-FileHash CG-lens-paper.bundle -Algorithm SHA256` or
-`sha256sum CG-lens-paper.bundle`.
+A bundle cannot contain the digest of itself, so the digest lives at `HEAD`,
+while `paper-v3.2` names the manuscript commit. Re-derive it with
+`sha256sum CG-lens-paper.bundle` (macOS/Linux) or
+`Get-FileHash CG-lens-paper.bundle -Algorithm SHA256` (Windows).
 
-## Standing limits (unchanged by v3.1)
+## Standing limits (unchanged)
 
 - No universal-winner claim: tuned TV leads PSNR at R=2/6/8, ADMM at R=4,
   wavelet-l1 at R=4 on SSIM, and PDHG never leads.
@@ -76,5 +98,5 @@ the bundle is built and is not part of the bundle; it lives at `HEAD`, while
   no-go, not a negative result.
 - Quantum runs remain exploratory and underpowered; there is no TOST or
   equivalence claim. The HHL comparison is a gate-count proxy only.
-- The v3 layer is not pushed to the public `origin`; only the base commit is
-  public.
+- The v3 layer is public at `origin/main`; the tags `paper-v1` through
+  `paper-v3.2` are published.

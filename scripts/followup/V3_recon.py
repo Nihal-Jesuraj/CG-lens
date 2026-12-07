@@ -459,8 +459,9 @@ def tune_matched_cell(R, snr, idxs, n_jobs):
         out = Parallel(n_jobs=n_jobs)(
             delayed(matched_one)(i, IMG[i], MSK[i], R, snr, lam, s) for i, lam, s in jobs
         )
+        for row in out:
+            row["split"] = "recon_val"
         d = pd.DataFrame(out)
-        d["split"] = "recon_val"
         rows.extend(out)
         for (s, lam), g in d.groupby(["solver", "lam"]):
             evaluated[(s, float(lam))] = float(g.psnr.mean())
