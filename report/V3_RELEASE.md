@@ -83,8 +83,9 @@ targets the analysis, not the typesetting.
 - Size and SHA-256: published alongside the bundle in the release record
   (`CG-lens-paper-v3.2.release.txt`); re-derive with `sha256sum`.
 
-A bundle cannot contain the digest of itself, so the digest lives at `HEAD`,
-while `paper-v3.2` names the manuscript commit. Re-derive it with
+A bundle cannot contain the digest of itself, so the digest lives outside the
+tagged tree in the release record, while `paper-v3.2` names the manuscript
+commit. Re-derive it with
 `sha256sum CG-lens-paper.bundle` (macOS/Linux) or
 `Get-FileHash CG-lens-paper.bundle -Algorithm SHA256` (Windows).
 
