@@ -80,8 +80,8 @@ targets the analysis, not the typesetting.
 - `git bundle verify` reports it is okay and requires
   `83488830b58d6d36a9bdd9bca3be3bd98411d99c`
 - `git bundle list-heads` shows `refs/tags/paper-v3.2`
-- SHA-256: published alongside the bundle and recorded in the `HEAD` version of
-  this file.
+- Size: 15,502,524 bytes
+- SHA-256: `282f1504efb843402c6bd2030578a93eed610578ce3003651d52c4ebf8e9647c`
 
 A bundle cannot contain the digest of itself, so the digest lives at `HEAD`,
 while `paper-v3.2` names the manuscript commit. Re-derive it with
