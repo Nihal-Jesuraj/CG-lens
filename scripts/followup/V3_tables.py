@@ -33,7 +33,7 @@ def main():
     lines.append("\\begin{table*}[!tb]")
     lines.append("\\centering")
     lines.append(
-        "\\caption{v4.1 reconstruction comparison at 25\\,dB on all 79 \\texttt{recon\\_eval} "
+        "\\caption{Tuned-TV reconstruction comparison at 25\\,dB on all 79 \\texttt{recon\\_eval} "
         "slices. Entries are PSNR (dB) / SSIM / ROI-NMSE. M2* uses the joint $\\lambda$--$\\mu$--$K$ "
         "point selected on \\texttt{recon\\_val} (column $K$); ADMM and PDHG tune their own $\\lambda$. "
         "Post hoc; see Section~\\ref{sec:v3recon}.}"
@@ -69,7 +69,7 @@ def main():
         lines.append("\\centering")
         lines.append(
             "\\caption{Paired patient-level differences for M2* minus each comparator at 25\\,dB "
-            "(40 patients), with M2* at the v4.1 joint point. A negative PSNR difference means the "
+            "(40 patients), with M2* at the joint point. A negative PSNR difference means the "
             "comparator is better; a negative ROI-NMSE difference means M2* is better. $^{*}$ marks "
             "Holm $p<0.05$ with a paired bootstrap 95\\% CI excluding zero. Post hoc.}"
         )
@@ -98,6 +98,12 @@ def main():
                 lines.append("\\midrule")
         lines.append("\\bottomrule")
         lines.append("\\end{tabular}")
+        lines.append(
+            "\\par\\smallskip{\\footnotesize Note: the M2$^*$--ADMM rows are not equal-effort. "
+            "M2$^*$ has $\\lambda$, $\\mu$ and $K$ tuned jointly and a validation-selected stop; "
+            "ADMM has $\\lambda$ only with a fixed 400-iteration budget, so the star does not "
+            "establish solver superiority.}"
+        )
         lines.append("\\end{table*}")
         lines.append("")
 
@@ -110,11 +116,11 @@ def main():
         lines.append("\\begin{table}[!t]")
         lines.append("\\centering")
         lines.append(
-            "\\caption{The $R=4$ operating point is selection-rule dependent. M2* PSNR is on the "
+            "\\caption{The $R=4$ operating point depends on the selection rule. M2* PSNR is on the "
             "79 \\texttt{recon\\_eval} slices; $\\Delta$ is the patient-level difference to matched "
-            "ADMM (30.76\\,dB) with a paired bootstrap 95\\% CI. The v4.1 rule was committed in "
-            "\\texttt{V4\\_1\\_DESIGN.md} (4a61ec3) before the grid run; the older two rows are "
-            "reported for comparison.}"
+            "ADMM (30.76\\,dB) with a paired bootstrap 95\\% CI. Rows are the sequential "
+            "(available-case), padded-$K$ and joint $\\lambda$--$\\mu$--$K$ rules; the joint rule "
+            "was committed before its grid run.}"
         )
         lines.append("\\label{tab:v4points}")
         lines.append("\\footnotesize")
@@ -124,9 +130,9 @@ def main():
         lines.append("Rule & $\\mu$ & $K$ & Val. & Eval & $\\Delta$ & 95\\% CI\\\\")
         lines.append("\\midrule")
         names = {
-            "v3_selected": "v3 sequential (available-case mean)",
-            "v4_corrected_K": "v4 padded $K$, $\\mu$ fixed",
-            "v4.1_joint": "v4.1 joint $\\lambda$--$\\mu$--$K$",
+            "v3_selected": "sequential (available-case mean)",
+            "v4_corrected_K": "padded $K$ ($\\mu$ fixed)",
+            "v4.1_joint": "joint $\\lambda$--$\\mu$--$K$",
         }
         op_key = {"v3_selected": "v3_selected", "v4_corrected_K": "v4_corrected", "v4.1_joint": "v4.1_joint"}
         for key in ("v3_selected", "v4_corrected_K", "v4.1_joint"):
@@ -166,7 +172,7 @@ def main():
                 "\\caption{Exploratory high-acceleration reconstruction at 25\\,dB, 79 slices. "
                 "Entries are PSNR / SSIM / ROI-NMSE; ADMM and PDHG use the $\\lambda$ matched on "
                 "\\texttt{recon\\_val} and shown in the fourth column. M2* uses the "
-                "validation-selected $K$. Post hoc (v4).}"
+                "validation-selected $K$. Post hoc.}"
             )
         else:
             lines.append(
