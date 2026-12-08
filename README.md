@@ -7,7 +7,7 @@ contrast-enhanced T1 cohort. The project began as a course project (22MAT220);
 
 ## Paper and versions
 
-- Manuscript: `report/CG_Lens_Project_Report.pdf` (24 pages, IEEE Access class); `.tex` and `.docx` alongside. The standard IEEEtran two-column edition is `report/CG_Lens_Project_Report_IEEEtran.pdf` (25 pages), generated from the same source by `report/make_ieeetran_pdf.py`.
+- Manuscript: `report/CG_Lens_Project_Report.pdf` (24 pages, IEEE Access class); `.tex` and `.docx` alongside. The standard IEEEtran two-column edition is `report/CG_Lens_Project_Report_IEEEtran.pdf` (24 pages), generated from the same source by `report/make_ieeetran_pdf.py`.
 - Current artifact: `paper-v4.1`.
 - Evidence ceiling: about 9/10 within one cohort; no clinical, external-validity, or quantum-advantage claim.
 - Claim ledgers: `report/V4_CLAIM_MATRIX.md` (current) and `report/V3_CLAIM_MATRIX.md` (v3 provenance).
