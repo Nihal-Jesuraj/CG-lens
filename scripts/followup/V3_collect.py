@@ -36,10 +36,65 @@ def _snr_label(s) -> str:
 
 
 def m2star_gate():
+    """M2* gate, preferring the V4 corrected padded-mean selection."""
+    ev = pd.read_csv(OUT / "V3_m2star.csv")
+    corr = OUT / "V4_m2star_corrected.csv"
+    krob = _read_json("V4_kstar_robustness.json")
+    out = []
+    if corr.exists() and krob:
+        ce = pd.read_csv(corr)
+        for R in sorted(ce.R.unique()):
+            rec = krob["summary"][f"R{int(R)}"]
+            K = int(rec["full_K"])
+            sub = ce[(ce.R == R) & (pd.to_numeric(ce.snr, errors="coerce") == 25.0)]
+            full = ev[(ev.R == R) & (pd.to_numeric(ev.snr, errors="coerce") == 25.0) & (ev.outer_cap == 30)]
+            k3 = ev[(ev.R == R) & (pd.to_numeric(ev.snr, errors="coerce") == 25.0) & (ev.outer_cap == 3)]
+            k5 = ev[(ev.R == R) & (pd.to_numeric(ev.snr, errors="coerce") == 25.0) & (ev.outer_cap == 5)]
+            out.append(
+                dict(
+                    R=int(R),
+                    snr="25.0",
+                    K=K,
+                    frozen_K=int(rec["frozen_K"]),
+                    val_psnr=float(rec["full_psnr"]),
+                    corrected_minus_frozen_val=float(rec["corrected_minus_frozen_psnr"]),
+                    eval_psnr=float(sub.psnr.mean()),
+                    delta_vs_30=float(sub.psnr.mean() - full.psnr.mean()) if len(full) else float("nan"),
+                    delta_vs_k3=float(sub.psnr.mean() - k3.psnr.mean()) if len(k3) else float("nan"),
+                    delta_vs_k5=float(sub.psnr.mean() - k5.psnr.mean()) if len(k5) else float("nan"),
+                    ssim=float(sub.ssim.mean()),
+                    roi_nmse=float(sub.roi_nmse.mean()),
+                    matvecs=float(sub.matvecs.mean()),
+                    wall_s=float(sub.wall_s.mean()),
+                )
+            )
+        # Preserve the noise-free rows from the v3 gate (no corrected rerun).
+        sel = pd.read_csv(OUT / "V3_m2star_selection.csv")
+        for _, r in sel[sel.selected].iterrows():
+            snr = str(r.snr)
+            if snr == "25.0":
+                continue
+            R, K = int(r.R), int(r.K)
+            sub = ev[(ev.R == R) & (ev.snr.astype(str) == snr) & (ev.outer_cap == K)]
+            full = ev[(ev.R == R) & (ev.snr.astype(str) == snr) & (ev.outer_cap == 30)]
+            k3 = ev[(ev.R == R) & (ev.snr.astype(str) == snr) & (ev.outer_cap == 3)]
+            k5 = ev[(ev.R == R) & (ev.snr.astype(str) == snr) & (ev.outer_cap == 5)]
+            out.append(
+                dict(
+                    R=R, snr=snr, K=K, frozen_K=K, val_psnr=float(r.val_psnr_mean),
+                    corrected_minus_frozen_val=0.0,
+                    eval_psnr=float(sub.psnr.mean()),
+                    delta_vs_30=float(sub.psnr.mean() - full.psnr.mean()) if len(full) else float("nan"),
+                    delta_vs_k3=float(sub.psnr.mean() - k3.psnr.mean()) if len(k3) else float("nan"),
+                    delta_vs_k5=float(sub.psnr.mean() - k5.psnr.mean()) if len(k5) else float("nan"),
+                    ssim=float(sub.ssim.mean()), roi_nmse=float(sub.roi_nmse.mean()),
+                    matvecs=float(sub.matvecs.mean()), wall_s=float(sub.wall_s.mean()),
+                )
+            )
+        return out
+
     sel = pd.read_csv(OUT / "V3_m2star_selection.csv")
     rows = sel[sel.selected].copy()
-    ev = pd.read_csv(OUT / "V3_m2star.csv")
-    out = []
     for _, r in rows.iterrows():
         R, snr, K = int(r.R), r.snr, int(r.K)
         sub = ev[(ev.R == R) & (ev.snr.astype(str) == str(snr))]
@@ -49,18 +104,14 @@ def m2star_gate():
         k5 = sub[sub.outer_cap == 5]
         out.append(
             dict(
-                R=R,
-                snr=_snr_label(snr),
-                K=K,
-                val_psnr=float(r.val_psnr_mean),
+                R=R, snr=_snr_label(snr), K=K, frozen_K=K, val_psnr=float(r.val_psnr_mean),
+                corrected_minus_frozen_val=0.0,
                 eval_psnr=float(best.psnr.mean()),
                 delta_vs_30=float(best.psnr.mean() - full.psnr.mean()) if len(full) else float("nan"),
                 delta_vs_k3=float(best.psnr.mean() - k3.psnr.mean()) if len(k3) else float("nan"),
                 delta_vs_k5=float(best.psnr.mean() - k5.psnr.mean()) if len(k5) else float("nan"),
-                ssim=float(best.ssim.mean()),
-                roi_nmse=float(best.roi_nmse.mean()),
-                matvecs=float(best.matvecs.mean()),
-                wall_s=float(best.wall_s.mean()),
+                ssim=float(best.ssim.mean()), roi_nmse=float(best.roi_nmse.mean()),
+                matvecs=float(best.matvecs.mean()), wall_s=float(best.wall_s.mean()),
             )
         )
     return out
@@ -132,6 +183,13 @@ def main():
         classification=_read_json("V3_highR_classification_summary.json"),
         segmentation=_read_json("V3_segmentation_pilot.json"),
         mu_extension=_read_json("V3_mu_extension_summary.json"),
+        inference=(
+            pd.read_csv(OUT / "V4_recon_inference.csv").to_dict("records")
+            if (OUT / "V4_recon_inference.csv").exists() else None
+        ),
+        kstar=_read_json("V4_kstar_robustness.json"),
+        joint=_read_json("V3_joint_summary.json"),
+        high_r_matched=_read_json("V3_matched_highR_summary.json"),
     )
     (OUT / "V3_collected.json").write_text(json.dumps(doc, indent=1))
 
@@ -143,12 +201,28 @@ def main():
     print(pd.DataFrame(doc["high_r"]).to_string(index=False))
     q = doc["quantum"]
     if q:
-        print("\nQuantum representative fold")
-        print(pd.DataFrame(q["representative"])[["level", "quantum_stable_rank", "rbf_stable_rank", "quantum_kta", "rbf_kta", "geometric_difference"]].to_string(index=False))
+        print("\nQuantum diagnostics (15 fold-runs)")
+        if "aggregate_15" in q:
+            print(pd.DataFrame(q["aggregate_15"])[["level", "n_folds", "quantum_stable_rank_mean", "rbf_stable_rank_mean", "quantum_kta_mean", "rbf_kta_mean", "geometric_difference_mean"]].to_string(index=False))
+        else:
+            print(pd.DataFrame(q["representative"])[["level", "quantum_stable_rank", "rbf_stable_rank", "quantum_kta", "rbf_kta", "geometric_difference"]].to_string(index=False))
     h = doc["hhl"]
     if h:
         print("\nHHL totals")
         print(pd.DataFrame(h["summary"])[["operator", "hhl_total_over_cg", "hhl_total_vt_over_cg"]].to_string(index=False))
+    inf = doc.get("inference")
+    if inf:
+        t = pd.DataFrame(inf)
+        t = t[(t.metric == "psnr") & (t.R.isin([2, 4, 6, 8]))]
+        print("\nPaired PSNR differences (M2* minus comparator)")
+        print(t[["R", "B", "mean_diff", "ci_lo", "ci_hi", "p_holm", "significant"]].to_string(index=False))
+    ks = doc.get("kstar")
+    if ks:
+        print("\nK* robustness")
+        for k, v in ks["summary"].items():
+            print(k, "corrected", v["full_K"], "frozen", v["frozen_K"],
+                  "delta_val", round(v["corrected_minus_frozen_psnr"], 4),
+                  "boot", v["boot_K_mode"], "lopo", v["lopo_K_mode"])
     m = doc["mu_extension"]
     if m:
         print("\nMu extension")

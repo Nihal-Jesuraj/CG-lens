@@ -26,29 +26,28 @@ TMP_TEX = Path(tempfile.gettempdir()) / "cg_docx_body.tex"
 OUT_DOCX = HERE / "CG_Lens_Project_Report.docx"
 
 TITLE = (
-    "CG Lens: A Comparative Study of MRI Reconstruction and "
-    "Patient-Disjoint SVM Classification"
+    "CG Lens: MRI Reconstruction, Patient-Disjoint SVM Classification, "
+    "and Quantum-Kernel Cost Models"
 )
 ROMAN = ["I", "II", "III", "IV", "V", "VI", "VII", "VIII", "IX", "X"]
 LETTERS = "ABCDEFGHIJKLMNOPQRSTUVWXYZ"
 
 AUTHOR = r"""
 \begin{center}
-{\Large\bfseries Nihal J}\\
-BL.SC.U4AIE25230\\
-Computer Science and Engineering (AI), Amrita Vishwa Vidyapeetham\\
-Bengaluru, India
+{\Large\bfseries Nihal Jesuraj}\\
+Department of Computer Science and Engineering (Artificial Intelligence)\\
+Amrita Vishwa Vidyapeetham, Bengaluru, India\\
+e-mail: nihaljesuraj@gmail.com
 \end{center}
 
 \begin{center}
 {\Large\bfseries Shoham Prasad Padhi}\\
-BL.SC.U4AIE25243\\
-Computer Science and Engineering (AI), Amrita Vishwa Vidyapeetham\\
-Bengaluru, India
+Department of Computer Science and Engineering (Artificial Intelligence)\\
+Amrita Vishwa Vidyapeetham, Bengaluru, India
 \end{center}
 
 \begin{center}
-Course 22MAT220 Mathematics for Computing III · Date: December 2026
+Corresponding author: Nihal Jesuraj
 \end{center}
 """
 
@@ -115,8 +114,25 @@ def main() -> None:
     body = re.sub(r"\\thanks\{(?:[^{}]|\{[^{}]*\})*\}", "", body)
     body = re.sub(r"\\input\{([^}]+)\}", lambda m: (HERE / m.group(1)).read_text(), body)
     body = re.sub(r"\\title\{.*?\}\s*", "", body, count=1, flags=re.S)
-    body = re.sub(r"\\author\{.*?\n\}\s*", lambda m: AUTHOR, body, count=1, flags=re.S)
+    m = re.search(r"\\author\{", body)
+    if m:
+        _, end = brace_span(body, m.end())
+        body = body[:m.start()] + AUTHOR + body[end:]
     body = body.replace(r"\maketitle", "")
+
+    # IEEE Access front matter that pandoc cannot resolve.
+    for name in ("history", "doi", "corresp"):
+        body = re.sub(r"\\" + name + r"\{[^{}]*\}", "", body)
+    body = re.sub(r"\\markboth\{[^{}]*\}\{[^{}]*\}", "", body)
+    body = re.sub(r"\\address(\[\d+\])?\{[^{}]*\}", "", body)
+    m = re.search(r"\\tfootnote\{", body)
+    if m:
+        _, end = brace_span(body, m.end())
+        body = body[:m.start()] + body[end:]
+    body = body.replace(r"\begin{IEEEbiographynophoto}{", r"\section*{")
+    body = re.sub(r"\}\s*\\end\{IEEEbiographynophoto\}", "}", body)
+    body = body.replace(r"\end{IEEEbiographynophoto}", "")
+    body = body.replace(r"\EOD", "")
 
     # Keep the abstract after the author block: pandoc hoists a LaTeX
     # abstract environment to the top of the document, so emit it as an
@@ -214,6 +230,8 @@ def main() -> None:
         return f"\\includegraphics[{opt}]"
 
     body = re.sub(r"\\includegraphics\[([^\]]*)\]", width, body)
+    # PDF line art cannot be embedded by pandoc; use the PNG rendering.
+    body = re.sub(r"(\\includegraphics\[[^\]]*\]\{[^}]*?)\.pdf\}", r"\1.png}", body)
 
     TMP_TEX.write_text(body, encoding="utf-8")
     subprocess.run(
@@ -362,12 +380,12 @@ def style_docx() -> None:
     props = doc.core_properties
     props.title = TITLE
     props.author = "Nihal J; Shoham Prasad Padhi"
-    props.subject = "22MAT220 Mathematics for Computing III - Project Report"
+    props.subject = "IEEE Access manuscript"
     props.keywords = (
         "MRI reconstruction, total variation, conjugate gradient, IRLS, "
         "SVM, SMO, patient-disjoint validation"
     )
-    props.comments = "CG Lens project report, November 2026"
+    props.comments = "CG Lens manuscript, December 2026"
 
     doc.save(OUT_DOCX)
     print("wrote", OUT_DOCX)

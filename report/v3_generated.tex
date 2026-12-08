@@ -4,37 +4,66 @@
 \caption{v3 reconstruction comparison at 25\,dB on all 79 \texttt{recon\_eval} slices. Entries are PSNR (dB) / SSIM / ROI-NMSE. M2* uses the $K$ selected on \texttt{recon\_val} (column $K$). ADMM and PDHG use their own matched $\lambda$. Post hoc (v3); see Section~\ref{sec:v3recon}.}
 \label{tab:v3compare}
 \footnotesize
-\setlength{\tabcolsep}{3pt}
+\setlength{\tabcolsep}{5pt}
 \begin{tabular}{@{}rcrrrr@{}}
 \toprule
 $R$ & $K$ & M2* & Wavelet-$\ell_1$ & ADMM & PDHG\\
 \midrule
 2 & 1 & 34.01 / 0.908 / 0.0030 & 32.21 / 0.904 / 0.0049 & 33.76 / 0.892 / 0.0033 & 33.58 / 0.884 / 0.0034\\
-4 & 15 & 30.28 / 0.844 / 0.0067 & 29.38 / 0.863 / 0.0099 & 30.76 / 0.852 / 0.0067 & 30.41 / 0.843 / 0.0073\\
+4 & 2 & 30.35 / 0.842 / 0.0068 & 29.38 / 0.863 / 0.0099 & 30.76 / 0.852 / 0.0067 & 30.41 / 0.843 / 0.0073\\
 6 & 3 & 29.11 / 0.833 / 0.0092 & 27.72 / 0.793 / 0.0138 & 28.98 / 0.825 / 0.0104 & 28.54 / 0.813 / 0.0112\\
 8 & 5 & 27.75 / 0.786 / 0.0129 & 26.13 / 0.699 / 0.0201 & 27.71 / 0.776 / 0.0138 & 27.24 / 0.780 / 0.0150\\
 \bottomrule
 \end{tabular}
 \end{table*}
 
+\begin{table*}[!tb]
+\centering
+\caption{Paired patient-level differences for M2* minus each comparator at 25\,dB (40 patients). A negative PSNR difference means the comparator is better; a negative ROI-NMSE difference means M2* is better. $^{*}$ marks Holm $p<0.05$ with a paired bootstrap 95\% CI excluding zero. Post hoc (v4).}
+\label{tab:v3inference}
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}llrrrr@{}}
+\toprule
+Metric & Comparator & $R=2$ & $R=4$ & $R=6$ & $R=8$\\
+\midrule
+PSNR (dB) & M0 & +0.86$^{*}$ & +0.95$^{*}$ & +2.16$^{*}$ & +2.81$^{*}$\\
+ & M1 & +0.70$^{*}$ & +0.93$^{*}$ & +2.19$^{*}$ & +2.81$^{*}$\\
+ & ADMM & +0.26$^{*}$ & -0.40$^{*}$ & +0.14$^{*}$ & +0.04$^{*}$\\
+ & PDHG & +0.44$^{*}$ & -0.05 & +0.58$^{*}$ & +0.52$^{*}$\\
+ & wavelet & +1.80$^{*}$ & +0.97$^{*}$ & +1.39$^{*}$ & +1.62$^{*}$\\
+\midrule
+ROI-NMSE & M0 & -0.00066$^{*}$ & -0.00144$^{*}$ & -0.00392$^{*}$ & -0.00727$^{*}$\\
+ & M1 & -0.00050$^{*}$ & -0.00131$^{*}$ & -0.00352$^{*}$ & -0.00727$^{*}$\\
+ & ADMM & -0.00026$^{*}$ & +0.00010 & -0.00115$^{*}$ & -0.00099$^{*}$\\
+ & PDHG & -0.00038$^{*}$ & -0.00047$^{*}$ & -0.00192$^{*}$ & -0.00216$^{*}$\\
+ & wavelet & -0.00188$^{*}$ & -0.00320$^{*}$ & -0.00457$^{*}$ & -0.00727$^{*}$\\
+\bottomrule
+\end{tabular}
+\end{table*}
+
 \begin{table}[!t]
 \centering
-\caption{Exploratory high-acceleration reconstruction at 25\,dB, 79 slices. Entries are PSNR / SSIM / ROI-NMSE. M2* uses the validation-selected $K$.}
+\caption{Exploratory high-acceleration reconstruction at 25\,dB, 79 slices. Entries are PSNR / SSIM / ROI-NMSE; ADMM and PDHG use the $\lambda$ matched on \texttt{recon\_val} and shown in the fourth column. M2* uses the validation-selected $K$. Post hoc (v4).}
 \label{tab:v3highR}
 \footnotesize
-\begin{tabular}{@{}rlrrr@{}}
+\begin{tabular}{@{}rlrrrr@{}}
 \toprule
-$R$ & Method & PSNR & SSIM & ROI-NMSE\\
+$R$ & Method & $\lambda$ & PSNR & SSIM & ROI-NMSE\\
 \midrule
-12 & M0 & 22.39 & 0.413 & 0.0391\\
- & M1 & 22.39 & 0.413 & 0.0391\\
- & M2* & 25.61 & 0.710 & 0.0225\\
- & Wavelet & 23.17 & 0.490 & 0.0421\\
+12 & M0 & -- & 22.39 & 0.413 & 0.0391\\
+ & M1 & -- & 22.39 & 0.413 & 0.0391\\
+ & M2* & -- & 25.61 & 0.710 & 0.0225\\
+ & Wavelet & -- & 23.17 & 0.490 & 0.0421\\
+ & ADMM & 0.01 & 25.52 & 0.723 & 0.0230\\
+ & PDHG & 0.01 & 25.43 & 0.723 & 0.0231\\
 \midrule
-16 & M0 & 21.48 & 0.363 & 0.0506\\
- & M1 & 21.48 & 0.363 & 0.0506\\
- & M2* & 24.14 & 0.629 & 0.0340\\
- & Wavelet & 21.82 & 0.385 & 0.0518\\
+16 & M0 & -- & 21.48 & 0.363 & 0.0506\\
+ & M1 & -- & 21.48 & 0.363 & 0.0506\\
+ & M2* & -- & 24.14 & 0.629 & 0.0340\\
+ & Wavelet & -- & 21.82 & 0.385 & 0.0518\\
+ & ADMM & 0.01 & 24.10 & 0.635 & 0.0343\\
+ & PDHG & 0.01 & 24.04 & 0.635 & 0.0343\\
 \bottomrule
 \end{tabular}
 \end{table}

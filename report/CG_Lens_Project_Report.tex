@@ -1,14 +1,11 @@
-\documentclass[conference,a4paper]{IEEEtran}
+\documentclass{ieeeaccess}
+\pdfoutput=1
 
-% ---------- fonts (XeTeX / tectonic) ----------
-\usepackage{fontspec}
-\usepackage{unicode-math}
-\setmainfont{texgyretermes}[Extension=.otf,UprightFont=*-regular,BoldFont=*-bold,ItalicFont=*-italic,BoldItalicFont=*-bolditalic]
-\setsansfont{texgyreheros}[Extension=.otf,UprightFont=*-regular,BoldFont=*-bold,ItalicFont=*-italic,BoldItalicFont=*-bolditalic]
-\setmonofont{texgyrecursor}[Extension=.otf,UprightFont=*-regular,BoldFont=*-bold,ItalicFont=*-italic,BoldItalicFont=*-bolditalic,Scale=0.86]
-\setmathfont{texgyretermes-math.otf}
-
+% Official IEEE Access class.  The class and its Type-1 fonts are vendored in
+% report/ieeeaccess/ so the manuscript builds with pdfLaTeX from a clean clone.
+\usepackage[T1]{fontenc}
 \usepackage{amsmath}
+\usepackage{amssymb}
 \usepackage{graphicx}
 \usepackage{booktabs}
 \usepackage{array}
@@ -16,23 +13,16 @@
 \usepackage{xcolor}
 \usepackage{url}
 \usepackage{enumitem}
-\usepackage{fancyhdr}
+\usepackage{textcomp}
+\usepackage{stfloats}
 \usepackage[hidelinks]{hyperref}
 
 \hypersetup{
   pdftitle={CG Lens: MRI Reconstruction, Patient-Disjoint SVM Classification, and Quantum-Kernel Cost Models},
-  pdfauthor={Nihal J; Shoham Prasad Padhi},
-  pdfsubject={22MAT220 Mathematics for Computing III --- Project Report},
-  pdfkeywords={MRI reconstruction, total variation, conjugate gradient, IRLS, SVM, SMO, patient-disjoint validation}
+  pdfauthor={Nihal Jesuraj; Shoham Prasad Padhi},
+  pdfsubject={IEEE Access manuscript},
+  pdfkeywords={MRI reconstruction, total variation, conjugate gradient, iteratively reweighted least squares, support vector machine, sequential minimal optimization, patient-disjoint validation, quantum kernel}
 }
-
-% ---------- footer ----------
-\pagestyle{fancy}
-\fancyhf{}
-\renewcommand{\headrulewidth}{0pt}
-\renewcommand{\footrulewidth}{0pt}
-\fancyfoot[L]{\footnotesize CG Lens $\cdot$ 22MAT220}
-\fancyfoot[R]{\footnotesize \thepage}
 
 % ---------- spacing ----------
 \setlength{\abovedisplayskip}{4pt}
@@ -45,38 +35,39 @@
 
 \begin{document}
 
-\title{CG Lens: MRI Reconstruction, Patient-Disjoint SVM Classification, and Quantum-Kernel Cost Models\thanks{The code and earlier internal artefacts use the working name \emph{ReconLens}; both names refer to the same project.}}
+\history{Date of publication xxxx 00, 0000, date of current version xxxx 00, 0000.}
+\doi{10.1109/ACCESS.2026.DOI}
 
-\author{%
-\IEEEauthorblockN{Nihal J}
-\IEEEauthorblockA{BL.SC.U4AIE25230\\
-Computer Science and Engineering (AI)\\
-Amrita Vishwa Vidyapeetham\\
-Bengaluru, India}
-\and
-\IEEEauthorblockN{Shoham Prasad Padhi}
-\IEEEauthorblockA{BL.SC.U4AIE25243\\
-Computer Science and Engineering (AI)\\
-Amrita Vishwa Vidyapeetham\\
-Bengaluru, India}
-\\[0.7em]
-{\normalsize Course 22MAT220 Mathematics for Computing III \quad$\cdot$\quad Date: December 2026}
-}
+\title{CG Lens: MRI Reconstruction, Patient-Disjoint SVM Classification, and Quantum-Kernel Cost Models}
 
-\maketitle
+\author{\uppercase{Nihal Jesuraj}\authorrefmark{1}
+AND \uppercase{Shoham Prasad Padhi}\authorrefmark{1}}
+
+\address[1]{Department of Computer Science and Engineering (Artificial Intelligence),
+Amrita Vishwa Vidyapeetham, Bengaluru, India
+(e-mail: nihaljesuraj@gmail.com)}
+
+\tfootnote{This work received no external funding. The code and earlier internal
+artefacts use the working name \emph{ReconLens}; both names refer to the same
+project.}
+
+\markboth{N. Jesuraj and S. P. Padhi: CG Lens}{N. Jesuraj and S. P. Padhi: CG Lens}
+\corresp{Corresponding author: Nihal Jesuraj (e-mail: nihaljesuraj@gmail.com).}
 
 \begin{abstract}
-Accelerated MRI samples part of $k$-space; reconstruction error may affect diagnosis. On Cheng contrast-enhanced T1 slices we simulate conjugate-symmetric variable-density $k$-space at $R=2$--$16$ with and without 25\,dB noise, comparing zero filling (M0), Tikhonov-$H^1$ by conjugate gradient (M1), and smoothed total variation by lagged-diffusivity IRLS (M2). We add a wavelet-$\ell_1$ FISTA baseline, matched-$\lambda$ ADMM/PDHG, and select M2's stop on validation data. At $R=4$ and 25\,dB, M2 improves PSNR over M0 by 0.63\,dB and over M1 by 0.61\,dB (Holm $p<10^{-10}$); matched ADMM/PDHG beat it only at $R=4$ ($+0.48$/$+0.13$\,dB), so TV helps but IRLS is not uniquely best. CG respected its energy-norm bound, and IRLS approached a CVXOPT reference. QP and SMO matched libsvm to $1.8\times10^{-7}$ and $3.8\times10^{-8}$. Balanced accuracy stayed near 0.63; no pre-declared difference was significant, and post hoc equivalence bounds 10 of 12 pairs within $\pm0.03$. The E4 map is dominated by global intensity. A $q=8$ quantum kernel did not beat its RBF control, and a preparation- and readout-charged HHL proxy exceeded CG by $10^3$--$10^7$. A segmentation pilot failed its stability gate, leaving fine-detail transfer untested.
+Accelerated MRI samples part of $k$-space; reconstruction error may affect diagnosis. On Cheng contrast-enhanced T1 slices we simulate conjugate-symmetric variable-density $k$-space at $R=2$--$16$ with and without 25\,dB noise, comparing zero filling (M0), Tikhonov-$H^1$ by conjugate gradient (M1), and smoothed total variation by lagged-diffusivity IRLS (M2). We add a wavelet-$\ell_1$ FISTA baseline, matched-$\lambda$ ADMM/PDHG, and select M2's stop on validation data. At $R=4$ and 25\,dB, M2 improves PSNR over M0 by 0.63\,dB and over M1 by 0.61\,dB (Holm $p<10^{-10}$). With validation-selected stopping, matched ADMM leads at $R=4$ by 0.40\,dB, PDHG is statistically indistinguishable, and M2 leads both at $R\ge6$; TV helps but IRLS is not uniquely best. CG respected its energy-norm bound, and IRLS approached a CVXOPT reference. QP and SMO matched libsvm to $1.8\times10^{-7}$ and $3.8\times10^{-8}$. Balanced accuracy stayed near 0.63; no pre-declared difference was significant, and post hoc equivalence bounds 10 of 12 E4 pairs (and all 12 F1 pairs) within $\pm0.03$. The E4 map is dominated by global intensity. A $q=8$ quantum kernel did not beat its RBF control, and a preparation- and readout-charged HHL proxy exceeded CG by $10^3$--$10^7$. A segmentation pilot failed its stability gate, leaving fine-detail transfer untested.
 \end{abstract}
 
 \begin{IEEEkeywords}
 MRI reconstruction, total variation, conjugate gradient, iteratively reweighted least squares, support vector machine, sequential minimal optimization, patient-disjoint validation.
 \end{IEEEkeywords}
 
+\maketitle
+
 \section{Introduction}
 
 \subsection{Topic}
-Accelerated magnetic resonance imaging (MRI) reconstructs an image from fewer $k$-space samples than the Nyquist rate requires, so the reconstruction step decides how much diagnostic detail survives. This report studies the whole chain from undersampled measurements to a clinical decision: three reconstruction methods (zero-filled, Tikhonov-$H^1$ and smoothed total variation) are compared on synthetic single-coil brain MRI, and their outputs are passed to a patient-disjoint glioma-versus-meningioma support-vector-machine (SVM) pipeline. All core algorithms---conjugate gradient (CG), lagged-diffusivity iteratively reweighted least squares (IRLS), principal component analysis (PCA) and two SVM solvers---are written from scratch and checked against library or exact references, so the comparison is transparent end to end.
+Accelerated magnetic resonance imaging (MRI) reconstructs an image from fewer $k$-space samples than the Nyquist rate requires, so the reconstruction step decides how much diagnostic detail survives. This paper studies the whole chain from undersampled measurements to a clinical decision: three reconstruction methods (zero-filled, Tikhonov-$H^1$ and smoothed total variation) are compared on synthetic single-coil brain MRI, and their outputs are passed to a patient-disjoint glioma-versus-meningioma support-vector-machine (SVM) pipeline. All core algorithms---conjugate gradient (CG), lagged-diffusivity iteratively reweighted least squares (IRLS), principal component analysis (PCA) and two SVM solvers---are written from scratch and checked against library or exact references, so the comparison is transparent end to end.
 
 The data are synthetic single-coil magnitude images from the Cheng cohort (324 slices, 165 patients, at most two slices per patient, downsampled to $128\times128$). Because one discrete model both generates and inverts the data, absolute PSNR and SSIM values are optimistic (Section~\ref{sec:forward}).
 
@@ -126,7 +117,7 @@ Rudin, Osher and Fatemi introduced total variation (TV) as an edge-preserving re
 Hestenes and Stiefel introduced the conjugate gradient method for symmetric positive definite systems \cite{hestenes}. Shewchuk's tutorial gives the Krylov-subspace view and the Chebyshev bound on the energy-norm error in terms of the condition number $\kappa$ \cite{shewchuk}, which we test numerically. Boyd and Vandenberghe supply the convex-optimization background, including the quadratic-programming (QP) form of an $\ell_1$ penalty that we use as an exact reference \cite{boyd}.
 
 \subsection{Support Vector Machines, SMO and PCA}
-The soft-margin SVM \cite{cortes} is trained by solving a convex dual QP. Platt's sequential minimal optimization (SMO) solves it by repeatedly optimizing two multipliers analytically \cite{platt}. Fan, Chen and Lin analyze working-set selection and the maximal-violating-pair rule that libsvm uses to stop \cite{fan}, and LIBSVM itself is the standard reference implementation \cite{libsvm}. Principal component analysis (PCA) reduces the image features before classification \cite{jolliffe}. In this project the QP and SMO solvers are hand-written and are verified against libsvm.
+The soft-margin SVM \cite{cortes} is trained by solving a convex dual QP. Platt's sequential minimal optimization (SMO) solves it by repeatedly optimizing two multipliers analytically \cite{platt}. Fan, Chen and Lin analyze working-set selection and the maximal-violating-pair rule that libsvm uses to stop \cite{fan}, and LIBSVM itself is the standard reference implementation \cite{libsvm}. Principal component analysis (PCA) reduces the image features before classification \cite{jolliffe}. In this work the QP and SMO solvers are hand-written and are verified against libsvm.
 
 \subsection{Brain-Tumor Data and Leakage Control}
 Cheng \etal\ released a T1-weighted contrast-enhanced brain-tumor dataset of 3{,}064 slices from 233 patients, with meningioma, glioma and pituitary labels and tumor masks \cite{cheng2015,cheng2016,chengdata}. Because several slices come from the same patient and some slices are near-duplicates, slice-level random splits leak information between training and test data. We therefore group by patient and by duplicate component.
@@ -141,7 +132,7 @@ PSNR and SSIM are full-reference fidelity scores, not measures of diagnostic uti
 Quantum kernel methods encode a classical vector into a quantum state $|\phi(x)\rangle=U_{\mathrm{enc}}(x)|0\ldots0\rangle$ and use the overlap $K(x,x')=|\langle\phi(x)|\phi(x')\rangle|^{2}$ inside an otherwise classical SVM \cite{havlicek,schuld}. The map is fixed before any label is seen, so the kernel is a feature-space inner product rather than a trained circuit, and a known failure mode is that the overlap concentrates as the number of qubits grows \cite{huang}. On the reconstruction side, the quantum Fourier transform implements the discrete transform in $O(\log N)$ gates up to approximation \cite{coppersmith,nielsen}, and the Harrow--Hassidim--Lloyd (HHL) algorithm solves $Ax=b$ in $O(\kappa^{2}\log N/\varepsilon)$ under sparse-access and state-preparation assumptions, later improved to polylogarithmic dependence on $1/\varepsilon$ \cite{hhl,childs}. The caveat is readout: returning a classical image needs $O(N^{2})$ samples, and loading an arbitrary image needs $O(N^{2})$ gates or a QRAM \cite{aaronson,kerenidis}. We therefore treat both subroutines as cost models to be checked, not as speedups.
 
 \subsection{Research Gap}
-Prior work studies reconstruction fidelity, SVM training and leakage control largely in isolation. This project combines them in one verified pipeline: every core algorithm is hand-written and checked against a library or exact reference, and the fidelity-to-diagnosis question is answered with patient-disjoint folds, pre-declared test families and clustered confidence intervals.
+Prior work studies reconstruction fidelity, SVM training and leakage control largely in isolation. This work combines them in one verified pipeline: every core algorithm is hand-written and checked against a library or exact reference, and the fidelity-to-diagnosis question is answered with patient-disjoint folds, pre-declared test families and clustered confidence intervals.
 
 \section{Mathematical Formulation}
 
@@ -280,7 +271,7 @@ A T1-CE slice and its tumor mask are turned into synthetic undersampled noisy $k
 
 \begin{figure*}[!tb]
 \centering
-\includegraphics[width=\textwidth]{figures/fig01_pipeline.png}
+\includegraphics[width=\textwidth]{figures/fig01_pipeline.pdf}
 \caption{End-to-end CG Lens pipeline from a raw slice to a tumor-type decision. Sampling, reconstruction, PCA features and SVM are each implemented from scratch and verified separately, so differences between conditions reflect the reconstruction alone.}
 \label{fig:pipeline}
 \end{figure*}
@@ -314,7 +305,7 @@ The primary mask is a 2-D variable-density random pattern, $p(k)=\mathrm{clip}(a
 
 \begin{figure*}[!tb]
 \centering
-\includegraphics[width=\textwidth]{figures/fig02_masks_pca.png}
+\includegraphics[width=\textwidth]{figures/fig02_masks_pca.pdf}
 \caption{Conjugate-symmetric variable-density masks at each acceleration factor (left) and cumulative PCA variance (right), with the $k\in\{10,25,50\}$ reference points marked. Sampled frequencies thin smoothly as $R$ grows; the variance curve is shallow, with 20 components capturing about 59\% and 100 components about 90\%, so the feature vector is compressed by one to two orders of magnitude at some loss of variance.}
 \label{fig:masks}
 \end{figure*}
@@ -413,7 +404,7 @@ At 25\,dB, M2 converged in 31.6\% of slices at $R=2$ and in 0\% at $R=4$, 6 and 
 
 \begin{figure*}[!tb]
 \centering
-\includegraphics[width=0.70\textwidth]{../results/figures/fig03_examples.png}
+\includegraphics[width=0.70\textwidth]{../results/figures/fig03_examples.pdf}
 \caption{Example reconstructions with whole-slice and tumor-region error maps: a successful $R=4$ case, a successful $R=8$ case, and an explicit failure at $R=2$, 25\,dB (slice 117). At $R=4$ and $R=8$ M2 has the weakest error, but in the failure row M2 has lower PSNR and higher ROI-NMSE than M0/M1 despite the highest SSIM, because TV smoothing removes texture the PSNR penalises. The tumor-region maps show that the usual gain is not confined to background tissue. Data: \texttt{results/followup/fig03\_cases.csv}.}
 \label{fig:examples}
 \end{figure*}
@@ -422,7 +413,7 @@ M2 is the best of the three committed methods in every cell, and its advantage g
 
 \begin{figure*}[!tb]
 \centering
-\includegraphics[width=\textwidth]{figures/fig04_metrics_vs_R.png}
+\includegraphics[width=\textwidth]{figures/fig04_metrics_vs_R.pdf}
 \caption{PSNR, SSIM and ROI-NMSE versus $R$ for M0, M1 and M2 (top: 25\,dB; bottom: noise-free); bars are 95\% CIs. M2 leads at every $R$ and noise level, M1 barely differs from M0, and all metrics degrade monotonically with $R$ while the M2--M0 gap widens from 0.63\,dB at $R=4$ to 2.55\,dB at $R=8$ (25\,dB).}
 \label{fig:metrics}
 \end{figure*}
@@ -453,15 +444,19 @@ The M1 gain is statistically detectable but practically negligible (0.015\,dB), 
 \subsection{Tuned-TV operating point and matched baselines (post hoc)}\label{sec:v3recon}
 The v2 claim is operating-point dependent, so v3 tested the fair version of it. All v3 analyses were designed after the v2 results, committed in \texttt{scripts/followup/V3\_DESIGN.md} before execution, and are post hoc; none changes the pre-declared family. We re-tuned M2 on \texttt{recon\_val} with $\mu\in\{10^{-1},10^{-2},10^{-3},10^{-4}\}$, selected an outer-iteration stop $K$ per $(R,\mathrm{SNR})$ cell by mean validation PSNR (ties within 0.01\,dB broken toward the smaller $K$), froze $K$, and evaluated all 79 \texttt{recon\_eval} slices. We added an orthonormal db4 wavelet-$\ell_1$ FISTA baseline and matched-$\lambda$ anisotropic-TV ADMM and Chambolle--Pock (PDHG), each with $\lambda$ tuned on the same 30 validation slices and the M2 grid and edge rule.
 
-Adding $\mu=10^{-1}$ moves the selected $\mu$ to $10^{-1}$ at $R=2$ and $R=4$ with 25\,dB, raising validation PSNR by 0.389 and 0.266\,dB; the corresponding 30-iteration evaluation endpoints are 33.83 and 30.28\,dB. Extending the $\mu$ grid once more to $10^{-0.5}$ and $10^{0}$ lowers validation PSNR (33.47 and 29.67\,dB at $R=2$ and $R=4$), so $10^{-1}$ is an interior optimum of the extended grid rather than an untested edge. The validation-selected stop is $K=1,15,3,5,11,16$ at $R=2,4,6,8,12,16$ (25\,dB). Relative to the 30-iteration endpoint, $K^*$ gains $+0.18$, $+0.00$, $+0.53$, $+0.26$, $+0.04$ and $+0.00$\,dB. The gain is therefore real but small and concentrated at $R=2$, $R=6$ and $R=8$; at $R=12$ and $R=16$ the validation-selected $K^*$ is 0.67 and 0.76\,dB above the fixed $K=3$ rule; the selected stop there is $K=11$ and $K=16$, so the fixed $K=3$ rule under-stops at high acceleration rather than the optimum moving earlier. Table~\ref{tab:v3compare} gives the full comparison.
+Adding $\mu=10^{-1}$ moves the selected $\mu$ to $10^{-1}$ at $R=2$ and $R=4$ with 25\,dB, raising validation PSNR by 0.389 and 0.266\,dB; the corresponding 30-iteration evaluation endpoints are 33.83 and 30.28\,dB. Extending the $\mu$ grid once more to $10^{-0.5}$ and $10^{0}$ lowers validation PSNR (33.47 and 29.67\,dB at $R=2$ and $R=4$), so $10^{-1}$ is an interior optimum of the extended grid rather than an untested edge. A joint $42$-cell $\lambda$--$\mu$ grid at $R=2$ and $R=4$, with the same $\lambda$ grid and six $\mu$ values, selected the same $(\lambda,\mu)=(0.01,0.1)$ as the sequential rule in both cells, with neither parameter on an edge; the sequential tuning was therefore jointly optimal in the two cells checked.
+
+The validation-selected stop is $K=1,2,3,5,11,16$ at $R=2,4,6,8,12,16$ (25\,dB). This is one value different from v3, which reported $K=15$ at $R=4$. The v3 selection averaged PSNR at each $K$ over the slices that happened to run that far; because IRLS stops early on most slices, late $K$ values were estimated on a shrinking subset, and $R=4$ selected $K=15$ from the long-running tail. Recomputing with a padded mean, in which a slice that has converged keeps its converged value as the cap rises, selects $K=2$ and is worth $+0.06$\,dB on validation; the $R=4$ M2$^*$ evaluation changes from 30.28 to 30.35\,dB. The other five cells are unchanged. Relative to the 30-iteration endpoint, $K^*$ gains $+0.18$, $+0.07$, $+0.53$, $+0.26$, $+0.04$ and $+0.00$\,dB. The gain is real but small and concentrated at $R=2$, $R=6$ and $R=8$. At $R=12$ and $R=16$ the validation-selected $K^*$ is 0.67 and 0.76\,dB above the fixed $K=3$ rule; the selected stop there is $K=11$ and $K=16$, so the fixed rule under-stops at high acceleration rather than the optimum moving earlier. Table~\ref{tab:v3compare} gives the full comparison.
+
+The corrected $K^*$ is stable to patient resampling. A 2{,}000-draw patient bootstrap and leave-one-patient-out both select $K=1,2,3,5$ at $R=2,4,6,8$; at $R=12$ and $R=16$ the bootstrap 95\% range is $K=10$--$12$ and $15$--$19$, with a maximum regret of $0.024$\,dB. The frozen choice is therefore not the source of the v3 conclusions, but the $R=4$ correction shows that the selection rule matters and that the stop should not be read as a converged TV optimum.
 
 \input{v3_generated.tex}
 
-Wavelet-$\ell_1$ is below M2$^*$ at every 25\,dB acceleration: 32.21 versus 34.01\,dB at $R=2$, 29.38 versus 30.28 at $R=4$, 27.72 versus 29.11 at $R=6$ and 26.13 versus 27.75 at $R=8$; it also costs 607--800 matvecs against 19--177 for M2$^*$. It is therefore not a competitive replacement in this simulation, although its PSNR is much closer to TV than to zero filling and its SSIM is higher than M2$^*$ at $R=4$.
+Wavelet-$\ell_1$ is below M2$^*$ at every 25\,dB acceleration: 32.21 versus 34.01\,dB at $R=2$, 29.38 versus 30.35 at $R=4$, 27.72 versus 29.11 at $R=6$ and 26.13 versus 27.75 at $R=8$; it also costs 607--800 matvecs against 19--177 for M2$^*$. It is therefore not a competitive replacement in this simulation, although its PSNR is much closer to TV than to zero filling and its SSIM is higher than M2$^*$ at $R=4$.
 
-Matched-$\lambda$ ADMM and PDHG beat M2$^*$ only at $R=4$: $+0.48$\,dB (30.76) and $+0.13$\,dB (30.41) versus 30.28, with ADMM SSIM 0.852 versus 0.844 and ROI-NMSE 0.00668 versus 0.00670. Wavelet-$\ell_1$ also has higher SSIM at $R=4$ (0.863 versus 0.844) despite 0.90\,dB lower PSNR. At $R=2$, $R=6$ and $R=8$, M2$^*$ is 0.25, 0.13 and 0.04\,dB above ADMM and 0.43, 0.57 and 0.51\,dB above PDHG, and lower in ROI-NMSE. The six-slice D7b ranking, in which ADMM was 0.52--0.82\,dB above M2, therefore does not survive the 79-slice evaluation: the independent solvers win one cell, not the comparison. The defensible claim is that TV regularization improves fidelity over zero filling and Tikhonov, but that M2's IRLS endpoint is not uniquely best. ADMM pays for its $R=4$ PSNR edge with 8.1\,s per slice against 0.08\,s for M2$^*$; PDHG costs 2.1--2.4\,s and is not better elsewhere.
+Paired differences are patient-level means over the 40 \texttt{recon\_eval} patients, with a 10{,}000-draw patient bootstrap interval and Holm correction over the five comparators within each $(R,\text{metric})$ family; a difference is called significant only if Holm $p<0.05$ and the interval excludes zero. Matched-$\lambda$ ADMM leads M2$^*$ at $R=4$ by 0.40\,dB (30.76 versus 30.35; 95\% CI $[0.33,0.48]$, Holm $p<10^{-9}$) and by 0.010 SSIM ($p<10^{-7}$); its ROI-NMSE is statistically indistinguishable ($+1.0\times10^{-4}$, $p=0.91$). PDHG is statistically indistinguishable from M2$^*$ at $R=4$ in PSNR (M2$^*$ minus PDHG $-0.05$\,dB, CI $[-0.13,0.04]$, $p=0.22$) and SSIM ($p=0.85$), but its ROI-NMSE is $4.7\times10^{-4}$ lower ($p=0.012$), so PDHG trades a small ROI gain for equal PSNR. At $R=2$, $R=6$ and $R=8$, M2$^*$ is significantly above ADMM by 0.26, 0.14 and 0.04\,dB and above PDHG by 0.44, 0.58 and 0.52\,dB, and lower in ROI-NMSE (Table~\ref{tab:v3inference}). Wavelet-$\ell_1$ also has higher SSIM at $R=4$ (0.863 versus 0.842) despite 0.97\,dB lower PSNR. The six-slice D7b ranking, in which ADMM was 0.52--0.82\,dB above M2, therefore does not survive the 79-slice evaluation: ADMM wins one cell on PSNR and SSIM, PDHG's only advantage is the ROI-NMSE at $R=4$, and neither wins elsewhere. The defensible claim is that TV regularization improves fidelity over zero filling and Tikhonov, but that M2's IRLS endpoint is not uniquely best. ADMM pays for its $R=4$ PSNR edge with 8.1\,s per slice against 0.02\,s for M2$^*$; PDHG costs 2.1--2.4\,s and is not better elsewhere.
 
-\paragraph{High acceleration (exploratory).} At $R=12$ and $R=16$ with 25\,dB, M2$^*$ reaches 25.61 and 24.14\,dB against 22.39 and 21.48\,dB for M0 (Table~\ref{tab:v3highR}); wavelet-$\ell_1$ reaches 23.17 and 21.82\,dB. The M2$^*$ advantage over zero filling therefore grows to 3.2 and 2.7\,dB, while wavelet is 2.4 and 2.3\,dB below M2$^*$ at $R=12$ and $R=16$ (0.9--1.8\,dB below at $R\le8$). These cells were not part of the v2 design and are exploratory. Running the frozen E4 classifier (Protocol A) on the high-$R$ reconstructions gives balanced accuracies of 0.662 (M0), 0.649 (M2$^*$) and 0.654 (wavelet) at $R=12$, and 0.663, 0.650 and 0.651 at $R=16$, against 0.629 on the original images. Every paired interval covers zero (MDE 0.075--0.119), so this is not a significant change; the small positive point estimates are consistent with the known intensity bias of the $64\times64$ feature map, which does not test fine detail.
+\paragraph{High acceleration (exploratory).} At $R=12$ and $R=16$ with 25\,dB, M2$^*$ reaches 25.61 and 24.14\,dB against 22.39 and 21.48\,dB for M0 (Table~\ref{tab:v3highR}); wavelet-$\ell_1$ reaches 23.17 and 21.82\,dB. The M2$^*$ advantage over zero filling therefore grows to 3.2 and 2.7\,dB, while wavelet is 2.4 and 2.3\,dB below M2$^*$ at $R=12$ and $R=16$ (0.9--1.8\,dB below at $R\le8$). M1 is indistinguishable from M0 in these cells (22.392 versus 22.394\,dB at $R=12$, a difference of $7.3\times10^{-5}$\,dB, and 21.480 versus 21.480\,dB at $R=16$, $8.1\times10^{-6}$\,dB): the tuned $\lambda$ again lands at the near-zero end of the grid, so Tikhonov reduces to zero filling at high acceleration. Matched-$\lambda$ ADMM and PDHG were also run in these cells (Table~\ref{tab:v3highR}). Both are below M2$^*$ in PSNR: ADMM by 0.10 and 0.05\,dB at $R=12$ and $R=16$ (Holm $p=2.3\times10^{-9}$ and $1.2\times10^{-7}$), PDHG by 0.19 and 0.11\,dB ($p<10^{-10}$); at $R=12$ M2$^*$ is also lower in ROI-NMSE than ADMM and PDHG by $4.6\times10^{-4}$ and $6.1\times10^{-4}$ ($p=0.025$ and $0.022$), while the $R=16$ ROI differences are not significant ($p=0.11$). The solvers are, however, above M2$^*$ in SSIM by 0.013 at $R=12$ and 0.006 at $R=16$ (Holm $p<10^{-8}$), so the high-$R$ picture is a metric trade-off, not a solver win. ADMM costs 14.7\,s per slice against 1.7\,s for PDHG and about 0.6\,s for M2$^*$. These cells were not part of the v2 design and are exploratory. Running the frozen E4 classifier (Protocol A) on the high-$R$ reconstructions gives balanced accuracies of 0.662 (M0), 0.649 (M2$^*$) and 0.654 (wavelet) at $R=12$, and 0.663, 0.650 and 0.651 at $R=16$, against 0.629 on the original images. Every paired interval covers zero (MDE 0.075--0.119), so this is not a significant change; the small positive point estimates are consistent with the known intensity bias of the $64\times64$ feature map, which does not test fine detail.
 
 \paragraph{Segmentation pilot (exploratory).} A small 2-D U-Net was trained on original images with the patient-disjoint folds and applied to the reconstructions. The pilot failed its pre-fixed stability gate on original images (mean Dice 0.315, fold range 0.23, minimum 0.19; 95\% Hausdorff distance 38.2 pixels), so reconstructed-image Dice is not interpreted. Fine-detail utility therefore remains untested, and ROI-NMSE is the only fine-detail proxy used in this paper.
 
@@ -489,14 +484,14 @@ For the full-size operator the estimated $\kappa$ is 32.5 for the M2 system $G=A
 
 \begin{figure*}[!tb]
 \centering
-\includegraphics[width=\textwidth]{figures/fig05_cg_convergence.png}
+\includegraphics[width=\textwidth]{figures/fig05_cg_convergence.pdf}
 \caption{Left: energy-norm error of CG (solid) and the Chebyshev bound (dashed) for the $32\times32$ M2 study operator at $\lambda=0.01$ and four $\mu$ values; middle and right: energy-norm error and relative 2-norm residual for the $128\times128$ M2 system at $\lambda=\mu=0.01$ ($\kappa=32.5$). The measured error stays below the dashed bound in every case, so the bound is never violated; iteration counts grow roughly like $\sqrt{\kappa}$ as $\mu$ falls (Table~\ref{tab:kappa}).}
 \label{fig:cg}
 \end{figure*}
 
 \begin{figure*}[!tb]
 \centering
-\includegraphics[width=\textwidth]{figures/fig06_irls_descent.png}
+\includegraphics[width=\textwidth]{figures/fig06_irls_descent.pdf}
 \caption{Descent of the smoothed TV objective over outer IRLS iterations, annotated with inner CG iteration counts. The objective falls monotonically at every $\mu$, the descent flattens as $\mu$ shrinks, and the warm-started inner solves keep each outer step cheap.}
 \label{fig:descent}
 \end{figure*}
@@ -533,7 +528,7 @@ An honest caveat follows from the last two columns: 98\% of runs converged at $\
 
 \begin{figure*}[!tb]
 \centering
-\includegraphics[width=0.92\textwidth]{figures/fig07_irls_vs_qp.png}
+\includegraphics[width=0.92\textwidth]{figures/fig07_irls_vs_qp.pdf}
 \caption{Difference between the IRLS and exact CVXOPT solutions as the smoothing parameter $\mu$ decreases. The relative image difference falls from 0.136 at $\mu=10^{-1}$ to $3.4\times10^{-4}$ at $\mu=10^{-5}$, so the iterates approach the exact TV solution as smoothing weakens; because convergence stalls below $\mu=10^{-2}$, the smallest differences describe near-converged rather than fully converged iterates.}
 \label{fig:irlsqp}
 \end{figure*}
@@ -561,7 +556,7 @@ M2, $R=4$, 25\,dB & 0.630 [0.575, 0.687] & 0.626 [0.569, 0.683]\\
 
 \begin{figure*}[!tb]
 \centering
-\includegraphics[width=0.965\textwidth]{figures/fig09_ba_paired_diff.png}
+\includegraphics[width=0.965\textwidth]{figures/fig09_ba_paired_diff.pdf}
 \caption{Paired balanced-accuracy differences against the matched original baseline (clean original for noise-free, original plus 25\,dB noise for the noisy panels) versus $R$, with 95\% CIs from the Nadeau--Bengio corrected fold-level standard error. Point estimates stay within $\pm0.02$, every non-degenerate interval includes zero, and the shaded band marks the $\pm0.03$ TOST margin; the 95\% intervals are wider than the 90\% interval used by the two one-sided equivalence tests, so visual containment is not the equivalence criterion. Data: \texttt{results/followup/fig09\_paired\_diff.csv}.}
 \label{fig:ba}
 \end{figure*}
@@ -572,7 +567,7 @@ None of the 24 pre-declared comparisons (6 pairs $\times$ 2 metrics $\times$ 2 p
 
 \begin{figure*}[!tb]
 \centering
-\includegraphics[width=0.92\textwidth]{figures/fig11_confusion.png}
+\includegraphics[width=0.92\textwidth]{figures/fig11_confusion.pdf}
 \caption{Confusion matrices at $R=4$, 25\,dB for Protocols A (top) and B (bottom) and the four conditions (original, M0, M1, M2), summed over the 15 fold-runs. In the $R=4$, 25\,dB cells false positives (187--195) outnumber false negatives (123--133); across all conditions false positives range from 176 to 414 and false negatives from 0 to 136, so the error is concentrated in the negative (meningioma) class.}
 \label{fig:confusion}
 \end{figure*}
@@ -583,7 +578,7 @@ The exploratory association analysis agrees. Across 32 (method, $R$, SNR) cells,
 
 \begin{figure}[!t]
 \centering
-\includegraphics[width=0.94\columnwidth]{figures/fig12_gain_vs_margin.png}
+\includegraphics[width=0.94\columnwidth]{figures/fig12_gain_vs_margin.pdf}
 \caption{Exploratory analysis at $R=4$, 25\,dB, Protocol~A: per-slice ROI-NMSE improvement against change in signed SVM margin. The points scatter around both axes with no visible trend, consistent with the median Spearman correlation of $-0.008$.}
 \label{fig:gain}
 \end{figure}
@@ -605,22 +600,22 @@ The null result could be an artifact of solver budgets, tuning, leakage or a cla
 Check & Design & Result & Reading\\
 \midrule
 M2 budget (D1, D1b) & Re-solve 79 evaluation slices with 150 outer iterations (5$\times$ cap), inner tolerance $10^{-8}$ & At 25\,dB the median PSNR change is $-0.020$ to $-0.037$\,dB (worst slice $-0.15$\,dB); all 79 slices peak before iteration 30 (median 1--5), with peak-to-endpoint drops of 1.1--2.6\,dB & Not converged TV; the cap is not the limiting factor, but the IRLS endpoint is past its best iterates\\
-M2 early stopping (D1c; v3 M2$^*$) & Stop M2 at 3 or 5 outer iterations on all 79 evaluation slices (D1c, $\mu=10^{-2}$), then select $K$ per cell on \texttt{recon\_val} with $\mu=10^{-1}$ included (v3) & D1c at $R=4$: $+0.79/+0.57$\,dB PSNR for $K=3/5$ versus $K=30$. With the v3 grid and validation-selected $K^*=1,15,3,5,11,16$, the evaluation gain over $K=30$ is $+0.18/+0.00/+0.53/+0.26/+0.04/+0.00$\,dB at $R=2,4,6,8,12,16$; fixed $K=3$ is 0.67 and 0.76\,dB below $K^*$ at $R=12$ and $R=16$ & Early stopping helps modestly at low $R$; at high $R$ the fixed $K=3$ rule under-stops and the validation-selected $K^*=11/16$ is 0.67/0.76\,dB better. The evaluation-selected 3/5 rule in v2 is superseded by the validation-selected v3 rule\\
+M2 early stopping (D1c; v3 M2$^*$) & Stop M2 at 3 or 5 outer iterations on all 79 evaluation slices (D1c, $\mu=10^{-2}$), then select $K$ per cell on \texttt{recon\_val} with $\mu=10^{-1}$ included (v3) & D1c at $R=4$: $+0.79/+0.57$\,dB PSNR for $K=3/5$ versus $K=30$. With the v3 grid and corrected validation-selected $K^*=1,2,3,5,11,16$, the evaluation gain over $K=30$ is $+0.18/+0.07/+0.53/+0.26/+0.04/+0.00$\,dB at $R=2,4,6,8,12,16$; fixed $K=3$ is 0.67 and 0.76\,dB below $K^*$ at $R=12$ and $R=16$ & Early stopping helps modestly at low $R$; at high $R$ the fixed $K=3$ rule under-stops and the validation-selected $K^*=11/16$ is 0.67/0.76\,dB better. The evaluation-selected 3/5 rule in v2 is superseded by the validation-selected v3 rule\\
 M2 $\mu$ grid (D2) & Add $\mu=10^{-1}$ to M2 tuning on \texttt{recon\_val} & Selected $\mu$ moves to the new edge at $R=2,4$ with 25\,dB; validation PSNR rises 0.389 and 0.266\,dB; other cells unchanged & Upper edge was binding at low $R$; correction strengthens M2 slightly\\
 M1 tolerance (D3) & Re-solve M1 at $\mathrm{rtol}=10^{-10}$, maxit 5000 & PSNR changes by at most 0.075\,dB (at most $2\times10^{-5}$\,dB at $R=2$--$6$, 25\,dB; 0.073\,dB at $R=8$); matvecs 2$\to$19--52 & M1 collapse is a genuine tiny-$\lambda$ effect, not a stopping artifact\\
 Chance and TOST (D4) & Permutation test and $\pm0.03$ BA equivalence margin on the 15 fold-runs & Chance rejected in all eight primary cells ($p<10^{-4}$); all six Protocol~B and four of six Protocol~A pairs equivalent; MDE 0.013--0.049 & Classifier is above chance; effects above 0.03 are excluded in most cells\\
 Positive control (D5) & Real E4 label, features, folds, tuning and QP SVM; Gaussian blur $\sigma=0$--4, additive noise 30$\to$5\,dB, plus structure controls & Blur 0.629$\to$0.656; noise 0.629$\to$0.643 at 5\,dB; neither monotone. Pixel-shuffling keeps 0.609; pure noise and permuted labels give 0.529 & Positive control fails: the E4 signal is mostly global intensity, not spatial detail\\
 Leakage (D6) & Slice-level versus patient-disjoint CV with the same E4 features, tuning and QP SVM & BA 0.716 versus 0.629 (+0.087) & Slice-level splits inflate BA by 0.087 (lower bound; at most two slices per patient)\\
-Independent TV (D7, D7b; v3) & ADMM and Chambolle--Pock anisotropic TV on six $R=4$ slices (D7b), then matched-$\lambda$ on all 79 evaluation slices for every $R$ (v3) & Six slices: ADMM/PDHG 31.59/31.29\,dB versus M2 30.77. All 79: matched-$\lambda$ ADMM is 33.76/30.76/28.98/27.71\,dB at $R=2/4/6/8$ versus M2$^*$ 34.01/30.28/29.11/27.75; PDHG is 33.58/30.41/28.54/27.24 & The six-slice ranking does not generalize: ADMM wins only $R=4$ ($+0.48$\,dB) and PDHG wins only $R=4$ ($+0.13$\,dB); elsewhere ADMM is 0.04--0.25\,dB and PDHG 0.43--0.57\,dB below M2$^*$. Wavelet-$\ell_1$ is 0.9--1.8\,dB below M2$^*$ at 25\,dB. TV helps, but IRLS is not uniquely best\\
+Independent TV (D7, D7b; v3) & ADMM and Chambolle--Pock anisotropic TV on six $R=4$ slices (D7b), then matched-$\lambda$ on all 79 evaluation slices for every $R$ (v3) & Six slices: ADMM/PDHG 31.59/31.29\,dB versus M2 30.77. All 79: matched-$\lambda$ ADMM is 33.76/30.76/28.98/27.71\,dB at $R=2/4/6/8$ versus M2$^*$ 34.01/30.35/29.11/27.75; PDHG is 33.58/30.41/28.54/27.24 & The six-slice ranking does not generalize: ADMM wins only $R=4$ ($+0.40$\,dB, Holm $p<10^{-9}$); PDHG is statistically indistinguishable there ($-0.05$\,dB for M2$^*$, $p=0.22$) and below M2$^*$ elsewhere by 0.43--0.58\,dB; ADMM is 0.04--0.26\,dB below M2$^*$ at $R=2/6/8$. Wavelet-$\ell_1$ is 0.9--1.8\,dB below M2$^*$ at 25\,dB. TV helps, but IRLS is not uniquely best\\
 \bottomrule
 \end{tabular}
 \end{table*}
 
-\textbf{Solver budgets.} D1 re-solved M2 on all evaluation slices with a 150-outer budget, five times the committed cap. At 25\,dB only 1 of 79 slices converged at $R=2$ and none at $R=4$--$8$, so the committed M2 is still not converged TV. The median PSNR change is $-0.020$ to $-0.037$\,dB and the mean is $-0.025$ to $-0.042$\,dB; the worst slice loses 0.15\,dB against the 30-iteration result, and all 79 slices peak before iteration 30 (median 1--5; 90th percentile at most 8). From that peak to the 150-iteration endpoint the drop reaches 1.1--2.6\,dB. Extending the budget therefore does not raise fidelity, and the 30-iteration cap is not the limiting factor; if anything, the IRLS trajectory is best at its first few iterates. D1c stops M2 at 3 or 5 outer iterations on the same 79 slices: at $R=4$ this gains 0.79 and 0.57\,dB PSNR and 0.001 and 0.002 SSIM over the frozen 30-iteration result with 99 and 157 matvecs instead of 657. The PSNR gain is positive at every $R$ (0.75/0.50\,dB at $R=2$, 0.53/0.45 at $R=6$, 0.14/0.26 at $R=8$), while SSIM is slightly higher at $R=2$ and $R=4$ and 0.01--0.03 lower at $R=6$ and $R=8$. Early stopping is therefore the best PSNR operating point in the v2 grid, at 15--26\% of the matvec cost. In the v3 grid, with $\mu=10^{-1}$ included, the validation-selected stop gains less ($+0.18$, $+0.00$, $+0.53$ and $+0.26$\,dB at $R=2,4,6,8$), and the choice of $K$ matters more at $R=12$--$16$, where $K^*$ is 0.67 and 0.76\,dB above fixed $K=3$. D3 shows the same for M1: tightening CG from $10^{-6}$ to $10^{-10}$ changes PSNR by at most 0.075\,dB and leaves the ranking unchanged. D2 found that the frozen $\mu$ grid put the selected value at its upper edge at $R=2$ and $R=4$ with 25\,dB noise; adding $\mu=10^{-1}$ raises validation PSNR by 0.389 and 0.266\,dB and gives 30-iteration evaluation endpoints of 33.83 and 30.28\,dB, so the committed M2 is slightly under-tuned there; the correction strengthens M2 against M0/M1 but not against matched-$\lambda$ ADMM.
+\textbf{Solver budgets.} D1 re-solved M2 on all evaluation slices with a 150-outer budget, five times the committed cap. At 25\,dB only 1 of 79 slices converged at $R=2$ and none at $R=4$--$8$, so the committed M2 is still not converged TV. The median PSNR change is $-0.020$ to $-0.037$\,dB and the mean is $-0.025$ to $-0.042$\,dB; the worst slice loses 0.15\,dB against the 30-iteration result, and all 79 slices peak before iteration 30 (median 1--5; 90th percentile at most 8). From that peak to the 150-iteration endpoint the drop reaches 1.1--2.6\,dB. Extending the budget therefore does not raise fidelity, and the 30-iteration cap is not the limiting factor; if anything, the IRLS trajectory is best at its first few iterates. D1c stops M2 at 3 or 5 outer iterations on the same 79 slices: at $R=4$ this gains 0.79 and 0.57\,dB PSNR and 0.001 and 0.002 SSIM over the frozen 30-iteration result with 99 and 157 matvecs instead of 657. The PSNR gain is positive at every $R$ (0.75/0.50\,dB at $R=2$, 0.53/0.45 at $R=6$, 0.14/0.26 at $R=8$), while SSIM is slightly higher at $R=2$ and $R=4$ and 0.01--0.03 lower at $R=6$ and $R=8$. Early stopping is therefore the best PSNR operating point in the v2 grid, at 15--26\% of the matvec cost. In the v3 grid, with $\mu=10^{-1}$ included, the corrected validation-selected stop gains less ($+0.18$, $+0.07$, $+0.53$ and $+0.26$\,dB at $R=2,4,6,8$), and the choice of $K$ matters more at $R=12$--$16$, where $K^*$ is 0.67 and 0.76\,dB above fixed $K=3$. D3 shows the same for M1: tightening CG from $10^{-6}$ to $10^{-10}$ changes PSNR by at most 0.075\,dB and leaves the ranking unchanged. D2 found that the frozen $\mu$ grid put the selected value at its upper edge at $R=2$ and $R=4$ with 25\,dB noise; adding $\mu=10^{-1}$ raises validation PSNR by 0.389 and 0.266\,dB and gives 30-iteration evaluation endpoints of 33.83 and 30.28\,dB, so the committed M2 is slightly under-tuned there; the correction strengthens M2 against M0/M1 but not against matched-$\lambda$ ADMM.
 
 \textbf{Leakage and power.} D6 reruns the E4 pipeline with slice-level instead of patient-disjoint folds: balanced accuracy rises from 0.629 to 0.716 (+0.087), showing that random slice splits inflate performance on this task as well. Because each patient contributes at most two slices, +0.087 is a lower bound on the inflation that a cohort with more slices per patient would show. D5 keeps the real label and E4 pipeline but degrades the input images; it does not behave as a positive control. Additive noise from 30\,dB to 5\,dB and Gaussian blur up to $\sigma=4$ do not lower balanced accuracy (0.629$\to$0.643 and 0.629$\to$0.656; neither curve is monotone). A structure control on the same folds explains why: pixel-shuffling, which preserves each image's intensity histogram but destroys spatial structure, leaves 0.609, while pure Gaussian noise and permuted labels both fall to 0.529. Most of the separable signal is therefore global intensity, which blur and additive noise preserve. This is consistent with the $64\times64$ feature map and the low original-image ceiling. D5 alone therefore cannot certify that the pipeline would detect reconstruction-induced spatial loss, and it leaves the E4 null scoped to a global-intensity feature map. F1 addresses that gap directly (Section~\ref{sec:f1}): its ROI-crop classifier passes the spatial gate and still finds no reconstruction effect.
 
-\textbf{Independent solver and phase/Rician.} D7 implements ADMM and Chambolle--Pock for anisotropic TV; both pass self-tests against a SLSQP reference (objective agreement $6\times10^{-15}$). The first run inherited M2's $\lambda=10^{-2}$; D7b re-tuned $\lambda$ separately for each solver on the same 30 \texttt{recon\_val} slices and frozen M2 grid, with the edge rule, then reran the six $R=4$, 25\,dB evaluation slices. With matched $\lambda$ (ADMM $3.16\times10^{-4}$, PDHG $10^{-4}$, whose lower extension was worse), the independent solvers reach 31.59 and 31.29\,dB against 30.77\,dB for M2, and ROI-NMSE 0.00407 and 0.00424 against 0.00467, but SSIM 0.853 and 0.850 against 0.911. The earlier 0.24--0.37\,dB deficit was therefore an artifact of the inherited $\lambda$. On the six slices, matched tuning made M2 no longer the PSNR leader; the v3 full-set rerun reverses that reading. Over all 79 evaluation slices, M2$^*$ is 0.04--0.25\,dB above ADMM at $R=2,6,8$, ADMM is $+0.48$\,dB at $R=4$, and PDHG is $+0.13$\,dB at $R=4$ but 0.43--0.57\,dB below M2$^*$ at $R=2,6,8$. The six-slice ranking was a small-sample artifact in the other direction. M2$^*$ keeps 0.008--0.016 higher SSIM except at $R=4$, where ADMM is 0.009 higher. Adding a smooth object phase and complex noise changes M1 PSNR by $+0.46$\,dB with the matched mask and $-0.52$\,dB when the simulation and reconstruction masks differ, so matched-model numbers are optimistic by about half a dB but the qualitative conclusion is unchanged.
+\textbf{Independent solver and phase/Rician.} D7 implements ADMM and Chambolle--Pock for anisotropic TV; both pass self-tests against a SLSQP reference (objective agreement $6\times10^{-15}$). The first run inherited M2's $\lambda=10^{-2}$; D7b re-tuned $\lambda$ separately for each solver on the same 30 \texttt{recon\_val} slices and frozen M2 grid, with the edge rule, then reran the six $R=4$, 25\,dB evaluation slices. With matched $\lambda$ (ADMM $3.16\times10^{-4}$, PDHG $10^{-4}$, whose lower extension was worse), the independent solvers reach 31.59 and 31.29\,dB against 30.77\,dB for M2, and ROI-NMSE 0.00407 and 0.00424 against 0.00467, but SSIM 0.853 and 0.850 against 0.911. The earlier 0.24--0.37\,dB deficit was therefore an artifact of the inherited $\lambda$. On the six slices, matched tuning made M2 no longer the PSNR leader; the v3 full-set rerun reverses that reading. Over all 79 evaluation slices, M2$^*$ is 0.04--0.26\,dB above ADMM at $R=2,6,8$ and ADMM is $+0.40$\,dB at $R=4$ (Holm $p<10^{-9}$); PDHG is statistically indistinguishable at $R=4$ and 0.43--0.58\,dB below M2$^*$ at $R=2,6,8$. The six-slice ranking was a small-sample artifact in the other direction. M2$^*$ keeps 0.008--0.016 higher SSIM except at $R=4$, where ADMM is 0.009 higher. Adding a smooth object phase and complex noise changes M1 PSNR by $+0.46$\,dB with the matched mask and $-0.52$\,dB when the simulation and reconstruction masks differ, so matched-model numbers are optimistic by about half a dB but the qualitative conclusion is unchanged.
 
 \subsection{Spatially Sensitive Classifier (F1)}
 \label{sec:f1}
@@ -753,7 +748,7 @@ $n$ & Kernel & Solver & Time (s) & \#SV & KKT gap & Dual obj. & Rel.\ $\Delta$du
 
 \begin{figure}[!h]
 \centering
-\includegraphics[width=0.93\columnwidth]{figures/fig10_svm_scaling.png}
+\includegraphics[width=0.93\columnwidth]{figures/fig10_svm_scaling.pdf}
 \caption{SVM solver time on the RBF kernel (top) and support-vector count (bottom) versus training size $n$. The solvers cross over as $n$ grows, with SMO fastest at $n=1500$, and the support-vector count rises nearly linearly to about 1{,}080 for all three solvers.}
 \label{fig:svm}
 \end{figure}
@@ -800,17 +795,17 @@ M2 & 0.609 [0.564, 0.661] & 0.625 [0.572, 0.679] & $-0.015$ [$-0.042$, $0.017$] 
 \end{tabular}
 \end{table*}
 
-The exploratory runs (Appendix~\ref{app:qexplore}) agree with that picture and add two useful negatives. First, the entangling phase is not doing the work: the product-state kernel, which has no $Z_iZ_j$ term, reaches $0.613$ against $0.612$ for the ZZ kernel at the same $q$. Second, the descriptive $q$ sweep in Fig.~\ref{fig:quantum}(a) peaks at $q=5$--$6$ ($0.637$--$0.639$), falls to $0.606$ at $q=9$, and rises again to $0.621$ at $q=12$ (\texttt{results/E9\_exploratory.csv}, column \texttt{mean\_ba}). Over the full $q=2$--$12$ sweep the maximum stable rank is $1.88$ ($q=11$, M1) and the maximum kernel-target alignment is $0.0250$ ($q=10$, M2); the narrower $1.0$--$1.5$ and $0.023$ claims hold only for $q\le9$ ($1.43$ and $0.0199$; \texttt{results/E9\_diagnostics.json}, \texttt{x11\_summary}). At eight qubits the map is already past its useful dimension. A post hoc v3 diagnostic on one representative patient-disjoint fold confirms this: the ZZ and RBF kernels have stable ranks 1.04 and 1.01, KTAs 0.020 and 0.009, and a geometric difference of 125--136 between them (\texttt{results/followup/V3\_quantum\_diagnostics.csv}). The kernels therefore induce different geometries, but neither has enough alignment with the label to separate the classes, which is a more specific explanation of the null than accuracy alone. A linear SVM on the same eight features ($0.615$), the $R=8$ and noise-free cells, and Protocol~B all land within about two points of the primary numbers. Under finite shots the raw Gram is indefinite (mean minimum eigenvalue $-0.30$ at $10^{3}$ shots and $-0.09$ at $10^{4}$) and the QP fails on 183 and 147 of 300 fits, while SMO tolerates it; the PSD projection restores solvability only by moving the diagonal ($0.078$ and $0.023$) and costs about four points of balanced accuracy.
+The exploratory runs (Appendix~\ref{app:qexplore}) agree with that picture and add two useful negatives. First, the entangling phase is not doing the work: the product-state kernel, which has no $Z_iZ_j$ term, reaches $0.613$ against $0.612$ for the ZZ kernel at the same $q$. Second, the descriptive $q$ sweep in Fig.~\ref{fig:quantum}(a) peaks at $q=5$--$6$ ($0.637$--$0.639$), falls to $0.606$ at $q=9$, and rises again to $0.621$ at $q=12$ (\texttt{results/E9\_exploratory.csv}, column \texttt{mean\_ba}). Over the full $q=2$--$12$ sweep the maximum stable rank is $1.88$ ($q=11$, M1) and the maximum kernel-target alignment is $0.0250$ ($q=10$, M2); the narrower $1.0$--$1.5$ and $0.023$ claims hold only for $q\le9$ ($1.43$ and $0.0199$; \texttt{results/E9\_diagnostics.json}, \texttt{x11\_summary}). At eight qubits the map is already past its useful dimension. A post hoc diagnostic over all 15 patient-disjoint fold-runs confirms this: across the four levels the ZZ and RBF kernels have mean stable ranks 1.02--1.19 and 1.17--1.24, mean KTAs 0.011--0.020 versus 0.022--0.030, and a mean geometric difference of 404--788 (s.d.\ up to 1137; \texttt{results/followup/V3\_quantum\_diagnostics.json}). The RBF kernel therefore has consistently higher label alignment, although both alignments are small. The kernels induce different geometries, but neither has enough alignment with the label to separate the classes, which is a more specific explanation of the null than accuracy alone. A linear SVM on the same eight features ($0.615$), the $R=8$ and noise-free cells, and Protocol~B all land within about two points of the primary numbers. Under finite shots the raw Gram is indefinite (mean minimum eigenvalue $-0.30$ at $10^{3}$ shots and $-0.09$ at $10^{4}$) and the QP fails on 183 and 147 of 300 fits, while SMO tolerates it; the PSD projection restores solvability only by moving the diagonal ($0.078$ and $0.023$) and costs about four points of balanced accuracy.
 
 \subsection{Quantum Fourier Transform and Postselection (E10)}\label{sec:e10}
 The gate-level circuit reproduces the seven-qubit DFT matrix to $1.2\times10^{-14}$ and the $128\times128$ \texttt{fft2} to $4.5\times10^{-15}$ (Appendix~\ref{app:qverify}), so the transform itself is not a source of error. The postselection probability is $0.995$, $0.984$, $0.970$ and $0.951$ at $R=2,4,6,8$ (standard deviation at most $0.016$), against retained pixel fractions of $0.50$, $0.25$, $0.167$ and $0.125$ (Fig.~\ref{fig:quantum}(b)). The variable-density mask keeps most of the image energy, so postselection is cheap here. That is a property of the mask, not of the algorithm: the mask oracle, the $O(N^{2})$ state preparation and the $O(N^{2})$ readout are not counted. At $R=4$, with multinomial counts and the phases and norm supplied by the oracle, zero-filled PSNR rises from $20.1$\,dB at $10^{3}$ shots to $24.5$, $28.7$ and $30.2$\,dB at $10^{4}$, $10^{5}$ and $10^{6}$ shots, i.e.\ it approaches the zero-filled ceiling rather than the TV ceiling.
 
 \subsection{HHL versus Conjugate Gradient (E11)}\label{sec:e11}
-On the $32\times32$ study operator, $\kappa$ runs from $17.9$ to $4019.5$ as $\mu$ falls from $10^{-1}$ to $10^{-4}$, and CG needs $48$ to $792$ iterations (Table~\ref{tab:kappa}); at $128\times128$, $\kappa=32.5$ and the residual reaches $10^{-9}$ after $52$ iterations. Dividing the HHL depth proxy by the CG work proxy gives $6.6\times10^{3}$, $2.3\times10^{4}$, $6.2\times10^{5}$ and $2.0\times10^{7}$ for the four study rows, and $1.2\times10^{3}$ at $128\times128$ (Fig.~\ref{fig:quantum}(c)). A post hoc v3 extension charges the previously omitted state preparation ($c_{\mathrm{prep}}N^{2}$) and readout ($c_{\mathrm{read}}N$) at unit prefactor and over a prefactor grid; the total remains $1.3\times10^{3}$ to $2.0\times10^{7}$ times the CG work proxy (\texttt{V3\_hhl\_cost.csv}, \texttt{V3\_hhl\_summary.json}). The toy in Appendix~\ref{app:qverify} inverts a $4\times4$ system with fidelity $1.0000$ when the eigenvalues sit on the clock grid, and $0.9993$ to $1.0000$ as the clock grows from five to eight qubits. The honest reading is a cost-model statement, not a demonstration: at these sizes and this conditioning, the quantum linear-solver route is far more expensive than the hand-written CG even after preparation and readout are priced.
+On the $32\times32$ study operator, $\kappa$ runs from $17.9$ to $4019.5$ as $\mu$ falls from $10^{-1}$ to $10^{-4}$, and CG needs $48$ to $792$ iterations (Table~\ref{tab:kappa}); at $128\times128$, $\kappa=32.5$ and the residual reaches $10^{-9}$ after $52$ iterations. Dividing the HHL depth proxy by the CG work proxy gives $6.6\times10^{3}$, $2.3\times10^{4}$, $6.2\times10^{5}$ and $2.0\times10^{7}$ for the four study rows, and $1.2\times10^{3}$ at $128\times128$ (Fig.~\ref{fig:quantum}(c)). A post hoc extension charges the previously omitted state preparation ($c_{\mathrm{prep}}N^{2}$) and readout ($c_{\mathrm{read}}N$) at unit prefactor and over a prefactor grid; the total remains $1.3\times10^{3}$ to $2.0\times10^{7}$ times the CG work proxy at the study precision $\varepsilon=10^{-6}$ (\texttt{V3\_hhl\_cost.csv}, \texttt{V3\_hhl\_summary.json}). A Jacobi-preconditioned CG baseline measured on the same $32\times32$ operators at matched $10^{-6}$ tolerance cuts iterations by at most $2.96\times$ (399 to 135 at $\mu=10^{-4}$), yet the charged HHL proxy is still at least $1.4\times10^{4}$ times the matched-precision CG proxy. The ordering is not universal: over $\varepsilon=10^{-3}$--$10^{-9}$ and $\kappa$ scaled by $0.1$--$10$, the total/CG ratio spans $4.4$ to $6.3\times10^{11}$, so loose precision and a better-conditioned operator can bring the two proxies within one order of magnitude. The honest reading is a conditional cost-model statement, not a demonstration: at the study precision and conditioning, the quantum linear-solver route is far more expensive than the hand-written CG even after preparation and readout are priced.
 
 \begin{figure*}[!t]
 \centering
-\includegraphics[width=\textwidth]{figures/fig13_quantum.png}
+\includegraphics[width=\textwidth]{figures/fig13_quantum.pdf}
 \caption{Quantum checks. (a) E9 exploratory $q$ sweep: balanced accuracy against the number of qubits $q$ for the ZZ map ($L=2$), mean over the four levels with the min--max band; the kernel stable rank stays near one (Appendix~\ref{app:qexplore}). (b) E10: postselection success probability $\|Ax\|^{2}/\|x\|^{2}$ against $R$ on the 294 cohort slices (mean $\pm$ s.d.), with the retained pixel fraction $1/R$ as a dashed reference. (c) E11: HHL circuit-depth proxy divided by the CG work proxy for the five committed condition-number rows (log scale), with $\kappa$ annotated. All numbers are exact classical simulations; no hardware result is shown.}
 \label{fig:quantum}
 \end{figure*}
@@ -820,12 +815,12 @@ Three findings stand out. First, TV regularization by IRLS improves fidelity at 
 
 The first explanation is now tested, and it does not rescue the null. The E4 classifier works on $64\times64$ area-averaged features, and D5's structure control shows that most of its separable signal is global intensity: pixel-shuffling leaves balanced accuracy at 0.609 against 0.629, whereas pure noise and permuted labels fall to 0.529. That alone would leave the null uninformative about spatial detail. F1 therefore built a spatially sensitive classifier: an oracle-localised tumor crop with the same folds, tuning and QP SVM. It reaches 0.911 balanced accuracy, falls to 0.641 under pixel-shuffling and to 0.838 under $\sigma=4$ blur, and so passes all three gates fixed in advance. Yet the three comparisons declared in its design are null (M1$-$M0 $+0.000$; M2$-$M0 $-0.006$ $[-0.014,0.002]$; M2$-$M1 $-0.006$ $[-0.013,0.001]$), and all 12 pairs are TOST-equivalent within $\pm0.03$ with MDE 0.007--0.031. The null therefore survives a feature map that can see spatial structure, so it is not an artifact of a blind classifier. The caveats are that the crop uses the ground-truth mask (oracle localisation), that the texture feature set failed its spatial gate and carries no evidential weight, and that the task remains a coarse glioma-versus-meningioma decision on 150 patients.
 
-With 150 patients, the E4 primary-cell 95\% confidence intervals are about $\pm0.055$ wide. D4 reports minimum detectable effects of 0.013--0.049 and TOST equivalence in 10 of 12 pre-declared pairs, with exceptions M0--M2 ($p=0.057$) and M1--M2 ($p=0.062$). The pairs were pre-declared, but the TOST analysis and the $\pm0.03$ margin are post hoc. A negative result of this kind is informative: PSNR improvements should not be assumed to carry diagnostic value without a patient-disjoint test, and the F1 result rules out the explanation that the E4 classifier simply could not see the relevant image structure.
+With 150 patients, the E4 primary-cell 95\% confidence intervals are about $\pm0.055$ wide. D4 reports minimum detectable effects of 0.013--0.049 and TOST equivalence in 10 of its 12 pre-declared E4 pairs, with exceptions M0--M2 ($p=0.057$) and M1--M2 ($p=0.062$); the separate F1 family declares all 12 of its pairs equivalent. The pairs were pre-declared, but the TOST analysis and the $\pm0.03$ margin are post hoc. A negative result of this kind is informative: PSNR improvements should not be assumed to carry diagnostic value without a patient-disjoint test, and the F1 result rules out the explanation that the E4 classifier simply could not see the relevant image structure.
 
 The quantum extension points the same way. Replacing the RBF kernel with a squared-overlap kernel on eight qubits changed balanced accuracy by at most $0.015$ in the wrong direction, and every exploratory variant, including the product-state kernel without entanglement, stayed within about two points of its classical control. That is what the concentration of the overlap predicts once the stable rank is near one and the kernel-target alignment is below $0.03$: the map is too flat to add information.
 
 \section{Conclusion}
-This project built and verified a complete pipeline from undersampled $k$-space to patient-disjoint tumor classification, with CG, lagged-diffusivity IRLS, PCA, a dual-QP SVM and an SMO SVM written from scratch. Smoothed-TV reconstruction (M2) improved PSNR by 0.63\,dB and tumor-region error over zero-filling at $R=4$ and 25\,dB, and by 2.55\,dB at $R=8$. At the frozen 30-iteration setting M2 costs 657 matvecs against 21 for M1 at $R=4$, roughly 30 times as much; a 5-iteration early stop costs 157 matvecs (about 7.5 times M1) and, in D1c, reaches 0.57\,dB higher PSNR at $R=4$, so the frozen budget is not the best cost--fidelity point. M2 is also cap-dependent: its 30-iteration budget is already past the IRLS peak, and extending it to 150 iterations lowers median PSNR slightly, so the reported values describe a non-converged trajectory rather than a converged TV solution. A v3 fair comparison on all 79 evaluation slices, with $\mu=10^{-1}$ included and the stop chosen on validation data, reaches 34.01/30.28/29.11/27.75\,dB at $R=2/4/6/8$; matched-$\lambda$ ADMM and PDHG are above this only at $R=4$ ($+0.48$ and $+0.13$\,dB) and below it elsewhere, while wavelet-$\ell_1$ is below at every acceleration. The defensible claim is therefore that TV regularization helps, not that IRLS is uniquely best. Tikhonov-$H^1$ (M1) gave a negligible gain. The numerical theory held: CG respected its energy-norm bound, iteration counts grew like $\sqrt{\kappa}$, IRLS decreased the objective monotonically, and IRLS approached the exact QP solution as $\mu$ shrank, although convergence was incomplete for $\mu\le10^{-3}$. The hand-written SVMs matched libsvm in dual objective (relative difference $1.8\times10^{-7}$ for the QP and $3.8\times10^{-8}$ for SMO) and predictions (agreement above 0.999). The headline result is negative. For the E4 $64\times64$ feature map, balanced accuracy stayed between 0.62 and 0.64 and none of the 24 pre-declared comparisons was significant. Because D5 showed that map is dominated by global intensity, F1 repeated the test with an oracle-localised ROI classifier that passed a spatial-sensitivity gate at 0.911 balanced accuracy; the three comparisons declared in its design were still null, and all 12 pairs were TOST-equivalent within $\pm0.03$ (MDE at most 0.031). Fidelity gains therefore produced no detectable diagnostic effect larger than about 0.03 on this task, and the null is not explained by a blind feature map. The quantum extension reproduces the same conclusion: a squared-overlap kernel on eight qubits was not better than its RBF control (Holm $p=1.00$), the two kernels have stable ranks near one and a large geometric difference but low label alignment, and the HHL cost proxy, now charged for preparation and readout, exceeded the CG work proxy by three to seven orders of magnitude. A segmentation pilot failed its stability gate, so fine-detail diagnostic transfer remains untested.
+This work built and verified a complete pipeline from undersampled $k$-space to patient-disjoint tumor classification, with CG, lagged-diffusivity IRLS, PCA, a dual-QP SVM and an SMO SVM written from scratch. Smoothed-TV reconstruction (M2) improved PSNR by 0.63\,dB and tumor-region error over zero-filling at $R=4$ and 25\,dB, and by 2.55\,dB at $R=8$. At the frozen 30-iteration setting M2 costs 657 matvecs against 21 for M1 at $R=4$, roughly 30 times as much; a 5-iteration early stop costs 157 matvecs (about 7.5 times M1) and, in D1c, reaches 0.57\,dB higher PSNR at $R=4$, so the frozen budget is not the best cost--fidelity point. M2 is also cap-dependent: its 30-iteration budget is already past the IRLS peak, and extending it to 150 iterations lowers median PSNR slightly, so the reported values describe a non-converged trajectory rather than a converged TV solution. A v3 fair comparison on all 79 evaluation slices, with $\mu=10^{-1}$ included and the stop chosen on validation data, reaches 34.01/30.35/29.11/27.75\,dB at $R=2/4/6/8$; matched-$\lambda$ ADMM is above this at $R=4$ by 0.40\,dB (Holm $p<10^{-9}$), PDHG is statistically indistinguishable there, and M2$^*$ leads both at $R\ge6$, while wavelet-$\ell_1$ is below at every acceleration. The v4 correction of the $R=4$ stop from $K=15$ to $K=2$ is small in dB but shows why the selection rule has to be stated: the original available-case mean over-weighted late-converging slices. At $R=12$ and $R=16$ the matched solvers remain within 0.2\,dB of M2$^*$ in PSNR while exceeding it in SSIM, so no method dominates across metrics. The defensible claim is therefore that TV regularization helps, not that IRLS is uniquely best. Tikhonov-$H^1$ (M1) gave a negligible gain. The numerical theory held: CG respected its energy-norm bound, iteration counts grew like $\sqrt{\kappa}$, IRLS decreased the objective monotonically, and IRLS approached the exact QP solution as $\mu$ shrank, although convergence was incomplete for $\mu\le10^{-3}$. The hand-written SVMs matched libsvm in dual objective (relative difference $1.8\times10^{-7}$ for the QP and $3.8\times10^{-8}$ for SMO) and predictions (agreement above 0.999). The headline result is negative. For the E4 $64\times64$ feature map, balanced accuracy stayed between 0.62 and 0.64 and none of the 24 pre-declared comparisons was significant. Because D5 showed that map is dominated by global intensity, F1 repeated the test with an oracle-localised ROI classifier that passed a spatial-sensitivity gate at 0.911 balanced accuracy; the three comparisons declared in its design were still null, and all 12 pairs were TOST-equivalent within $\pm0.03$ (MDE at most 0.031). Fidelity gains therefore produced no detectable diagnostic effect larger than about 0.03 on this task, and the null is not explained by a blind feature map. The quantum extension reproduces the same conclusion: a squared-overlap kernel on eight qubits was not better than its RBF control (Holm $p=1.00$), the two kernels have stable ranks near one and a large geometric difference but low label alignment, and the HHL cost proxy, now charged for preparation and readout and compared with a preconditioned CG baseline, exceeded the CG work proxy by three to seven orders of magnitude at the study precision, although a loose-precision, better-conditioned sweep can close the gap to one order. A segmentation pilot failed its stability gate, so fine-detail diagnostic transfer remains untested.
 
 \subsection{Limitations and Threats to Validity}\label{sec:limitations}
 \begin{itemize}[leftmargin=1.1em,itemsep=1pt,topsep=2pt]
@@ -858,46 +853,6 @@ This research received no external funding.
 
 \subsection*{Ethics and Licence}
 The study uses a public, de-identified research dataset; no new human-subject data were collected. The code is released under the MIT Licence. The Cheng dataset is redistributed by its authors on figshare (DOI 10.6084/m9.figshare.1512427, version 8); the figshare record declares no separate licence (retrieved 5 December 2026), so users should follow the dataset README and cite \cite{cheng2015,cheng2016} and the figshare record \cite{chengdata}, and the data are not covered by the MIT Licence.
-
-\begin{thebibliography}{29}
-\scriptsize
-\bibitem{lustig} M. Lustig, D. Donoho, and J. M. Pauly, ``Sparse MRI: The application of compressed sensing for rapid MR imaging,'' \emph{Magn. Reson. Med.}, vol. 58, no. 6, pp. 1182--1195, 2007.
-\bibitem{donoho} D. L. Donoho, ``Compressed sensing,'' \emph{IEEE Trans. Inf. Theory}, vol. 52, no. 4, pp. 1289--1306, Apr. 2006.
-\bibitem{rudin} L. I. Rudin, S. Osher, and E. Fatemi, ``Nonlinear total variation based noise removal algorithms,'' \emph{Physica D}, vol. 60, no. 1--4, pp. 259--268, 1992.
-\bibitem{vogel} C. R. Vogel and M. E. Oman, ``Iterative methods for total variation denoising,'' \emph{SIAM J. Sci. Comput.}, vol. 17, no. 1, pp. 227--238, 1996.
-\bibitem{dobson} D. C. Dobson and C. R. Vogel, ``Convergence of an iterative method for total variation denoising,'' \emph{SIAM J. Numer. Anal.}, vol. 34, no. 5, pp. 1779--1791, 1997.
-\bibitem{hestenes} M. R. Hestenes and E. Stiefel, ``Methods of conjugate gradients for solving linear systems,'' \emph{J. Res. Natl. Bur. Stand.}, vol. 49, no. 6, pp. 409--436, 1952.
-\bibitem{shewchuk} J. R. Shewchuk, ``An introduction to the conjugate gradient method without the agonizing pain,'' Carnegie Mellon Univ., Pittsburgh, PA, USA, Tech. Rep., 1994.
-\bibitem{boyd} S. Boyd and L. Vandenberghe, \emph{Convex Optimization}. Cambridge, U.K.: Cambridge Univ. Press, 2004.
-\bibitem{cortes} C. Cortes and V. Vapnik, ``Support-vector networks,'' \emph{Mach. Learn.}, vol. 20, no. 3, pp. 273--297, 1995.
-\bibitem{platt} J. C. Platt, ``Sequential minimal optimization: A fast algorithm for training support vector machines,'' Microsoft Research, Redmond, WA, USA, Tech. Rep. MSR-TR-98-14, 1998.
-\bibitem{fan} R.-E. Fan, P.-H. Chen, and C.-J. Lin, ``Working set selection using second order information for training support vector machines,'' \emph{J. Mach. Learn. Res.}, vol. 6, pp. 1889--1918, 2005.
-\bibitem{libsvm} C.-C. Chang and C.-J. Lin, ``LIBSVM: A library for support vector machines,'' \emph{ACM Trans. Intell. Syst. Technol.}, vol. 2, no. 3, Art. 27, 2011.
-\bibitem{jolliffe} I. T. Jolliffe and J. Cadima, ``Principal component analysis: A review and recent developments,'' \emph{Phil. Trans. R. Soc. A}, vol. 374, no. 2065, Art. 20150202, 2016.
-\bibitem{cheng2015} J. Cheng \etal, ``Enhanced performance of brain tumor classification via tumor region augmentation and partition,'' \emph{PLoS ONE}, vol. 10, no. 10, Art. e0140381, 2015.
-\bibitem{cheng2016} J. Cheng \etal, ``Retrieval of brain tumors by adaptive spatial pooling and Fisher vector representation,'' \emph{PLoS ONE}, vol. 11, no. 6, Art. e0157112, 2016.
-\bibitem{chengdata} J. Cheng \etal, ``Brain tumor dataset,'' figshare, doi: 10.6084/m9.figshare.1512427, version 8, 2017.
-\bibitem{kaipio} J. Kaipio and E. Somersalo, ``Statistical inverse problems: Discretization, model reduction and inverse crimes,'' \emph{J. Comput. Appl. Math.}, vol. 198, no. 2, pp. 493--504, 2007.
-\bibitem{shimron} E. Shimron, J. I. Tamir, K. Wang, and M. Lustig, ``Implicit data crimes: Machine learning bias arising from misuse of public data,'' \emph{Proc. Natl. Acad. Sci. USA}, vol. 119, no. 13, Art. e2117203119, 2022.
-\bibitem{nadeau} C. Nadeau and Y. Bengio, ``Inference for the generalization error,'' \emph{Mach. Learn.}, vol. 52, no. 3, pp. 239--281, 2003.
-\bibitem{holm} S. Holm, ``A simple sequentially rejective multiple test procedure,'' \emph{Scand. J. Stat.}, vol. 6, no. 2, pp. 65--70, 1979.
-\bibitem{wang} Z. Wang, A. C. Bovik, H. R. Sheikh, and E. P. Simoncelli, ``Image quality assessment: From error visibility to structural similarity,'' \emph{IEEE Trans. Image Process.}, vol. 13, no. 4, pp. 600--612, Apr. 2004.
-\bibitem{barrett} H. H. Barrett and K. J. Myers, \emph{Foundations of Image Science}. Hoboken, NJ, USA: Wiley, 2004.
-\bibitem{mason} A. Mason \etal, ``Comparison of objective image quality metrics to expert radiologists' scoring of diagnostic quality of MR images,'' \emph{IEEE Trans. Med. Imaging}, vol. 39, no. 4, pp. 1064--1072, 2020.
-\bibitem{zbontar} J. Zbontar \etal, ``fastMRI: An open dataset and benchmarks for accelerated MRI,'' arXiv:1811.08839, 2018.
-\bibitem{knoll2019} F. Knoll \etal, ``Advancing machine learning for MR image reconstruction with an open competition: Overview of the 2019 fastMRI challenge,'' \emph{Magn. Reson. Med.}, vol. 84, no. 6, pp. 3054--3070, 2020.
-\bibitem{knolldata} F. Knoll \etal, ``fastMRI: A publicly available raw $k$-space and DICOM dataset of knee images for accelerated MR image reconstruction using machine learning,'' \emph{Radiol. Artif. Intell.}, vol. 2, no. 1, Art. e190007, 2020.
-\bibitem{hammernik} K. Hammernik \etal, ``Learning a variational network for reconstruction of accelerated MRI data,'' \emph{Magn. Reson. Med.}, vol. 79, no. 6, pp. 3055--3071, 2018.
-\bibitem{havlicek} V. Havl\'i\v{c}ek \etal, ``Supervised learning with quantum-enhanced feature spaces,'' \emph{Nature}, vol. 567, no. 7747, pp. 209--212, 2019.
-\bibitem{schuld} M. Schuld and N. Killoran, ``Quantum machine learning in feature Hilbert spaces,'' \emph{Phys. Rev. Lett.}, vol. 122, no. 4, Art. 040504, 2019.
-\bibitem{huang} H.-Y. Huang \etal, ``Power of data in quantum machine learning,'' \emph{Nat. Commun.}, vol. 12, Art. 2631, 2021.
-\bibitem{coppersmith} D. Coppersmith, ``An approximate Fourier transform useful in quantum factoring,'' IBM Research, Yorktown Heights, NY, USA, Tech. Rep. RC19642, 1994.
-\bibitem{nielsen} M. A. Nielsen and I. L. Chuang, \emph{Quantum Computation and Quantum Information}. Cambridge, U.K.: Cambridge Univ. Press, 2000.
-\bibitem{hhl} A. W. Harrow, A. Hassidim, and S. Lloyd, ``Quantum algorithm for linear systems of equations,'' \emph{Phys. Rev. Lett.}, vol. 103, no. 15, Art. 150502, 2009.
-\bibitem{childs} A. M. Childs, R. Kothari, and R. D. Somma, ``Quantum algorithm for systems of linear equations with exponentially improved dependence on precision,'' \emph{SIAM J. Comput.}, vol. 46, no. 6, pp. 1920--1950, 2017.
-\bibitem{aaronson} S. Aaronson, ``Read the fine print,'' \emph{Nat. Phys.}, vol. 11, no. 4, pp. 291--293, 2015.
-\bibitem{kerenidis} I. Kerenidis and A. Prakash, ``Quantum recommendation systems,'' in \emph{Proc. 8th Innov. Theor. Comput. Sci. (ITCS)}, 2017, Art. 49.
-\end{thebibliography}
 
 \clearpage
 \appendices
@@ -1002,5 +957,61 @@ X11, $q=12$ & 0.621 & -- & --\\
 
 \section{Verification of the Quantum Components}\label{app:qverify}
 The gate-level transform matches the explicit $7$-qubit DFT matrix to $1.2\times10^{-14}$ and \texttt{fft2} on $128\times128$ to $4.5\times10^{-15}$; the 2-D round trip closes to $1.1\times10^{-14}$. The two-axis circuit is $31$ gates per axis, i.e.\ $62$ gates on 14 qubits for $128\times128$. The $4\times4$ HHL toy is inverted exactly when the eigenvalues sit on the clock grid, and its fidelity runs from $0.9993$ to $1.0000$ as the clock register grows from five to eight qubits, with the generic-system relative error shrinking from $0.0270$ to $0.0016$.
+
+\begin{thebibliography}{29}
+\scriptsize
+\bibitem{lustig} M. Lustig, D. Donoho, and J. M. Pauly, ``Sparse MRI: The application of compressed sensing for rapid MR imaging,'' \emph{Magn. Reson. Med.}, vol. 58, no. 6, pp. 1182--1195, 2007.
+\bibitem{donoho} D. L. Donoho, ``Compressed sensing,'' \emph{IEEE Trans. Inf. Theory}, vol. 52, no. 4, pp. 1289--1306, Apr. 2006.
+\bibitem{rudin} L. I. Rudin, S. Osher, and E. Fatemi, ``Nonlinear total variation based noise removal algorithms,'' \emph{Physica D}, vol. 60, no. 1--4, pp. 259--268, 1992.
+\bibitem{vogel} C. R. Vogel and M. E. Oman, ``Iterative methods for total variation denoising,'' \emph{SIAM J. Sci. Comput.}, vol. 17, no. 1, pp. 227--238, 1996.
+\bibitem{dobson} D. C. Dobson and C. R. Vogel, ``Convergence of an iterative method for total variation denoising,'' \emph{SIAM J. Numer. Anal.}, vol. 34, no. 5, pp. 1779--1791, 1997.
+\bibitem{hestenes} M. R. Hestenes and E. Stiefel, ``Methods of conjugate gradients for solving linear systems,'' \emph{J. Res. Natl. Bur. Stand.}, vol. 49, no. 6, pp. 409--436, 1952.
+\bibitem{shewchuk} J. R. Shewchuk, ``An introduction to the conjugate gradient method without the agonizing pain,'' Carnegie Mellon Univ., Pittsburgh, PA, USA, Tech. Rep., 1994.
+\bibitem{boyd} S. Boyd and L. Vandenberghe, \emph{Convex Optimization}. Cambridge, U.K.: Cambridge Univ. Press, 2004.
+\bibitem{cortes} C. Cortes and V. Vapnik, ``Support-vector networks,'' \emph{Mach. Learn.}, vol. 20, no. 3, pp. 273--297, 1995.
+\bibitem{platt} J. C. Platt, ``Sequential minimal optimization: A fast algorithm for training support vector machines,'' Microsoft Research, Redmond, WA, USA, Tech. Rep. MSR-TR-98-14, 1998.
+\bibitem{fan} R.-E. Fan, P.-H. Chen, and C.-J. Lin, ``Working set selection using second order information for training support vector machines,'' \emph{J. Mach. Learn. Res.}, vol. 6, pp. 1889--1918, 2005.
+\bibitem{libsvm} C.-C. Chang and C.-J. Lin, ``LIBSVM: A library for support vector machines,'' \emph{ACM Trans. Intell. Syst. Technol.}, vol. 2, no. 3, Art. 27, 2011.
+\bibitem{jolliffe} I. T. Jolliffe and J. Cadima, ``Principal component analysis: A review and recent developments,'' \emph{Phil. Trans. R. Soc. A}, vol. 374, no. 2065, Art. 20150202, 2016.
+\bibitem{cheng2015} J. Cheng \etal, ``Enhanced performance of brain tumor classification via tumor region augmentation and partition,'' \emph{PLoS ONE}, vol. 10, no. 10, Art. e0140381, 2015.
+\bibitem{cheng2016} J. Cheng \etal, ``Retrieval of brain tumors by adaptive spatial pooling and Fisher vector representation,'' \emph{PLoS ONE}, vol. 11, no. 6, Art. e0157112, 2016.
+\bibitem{chengdata} J. Cheng \etal, ``Brain tumor dataset,'' figshare, doi: 10.6084/m9.figshare.1512427, version 8, 2017.
+\bibitem{kaipio} J. Kaipio and E. Somersalo, ``Statistical inverse problems: Discretization, model reduction and inverse crimes,'' \emph{J. Comput. Appl. Math.}, vol. 198, no. 2, pp. 493--504, 2007.
+\bibitem{shimron} E. Shimron, J. I. Tamir, K. Wang, and M. Lustig, ``Implicit data crimes: Machine learning bias arising from misuse of public data,'' \emph{Proc. Natl. Acad. Sci. USA}, vol. 119, no. 13, Art. e2117203119, 2022.
+\bibitem{nadeau} C. Nadeau and Y. Bengio, ``Inference for the generalization error,'' \emph{Mach. Learn.}, vol. 52, no. 3, pp. 239--281, 2003.
+\bibitem{holm} S. Holm, ``A simple sequentially rejective multiple test procedure,'' \emph{Scand. J. Stat.}, vol. 6, no. 2, pp. 65--70, 1979.
+\bibitem{wang} Z. Wang, A. C. Bovik, H. R. Sheikh, and E. P. Simoncelli, ``Image quality assessment: From error visibility to structural similarity,'' \emph{IEEE Trans. Image Process.}, vol. 13, no. 4, pp. 600--612, Apr. 2004.
+\bibitem{barrett} H. H. Barrett and K. J. Myers, \emph{Foundations of Image Science}. Hoboken, NJ, USA: Wiley, 2004.
+\bibitem{mason} A. Mason \etal, ``Comparison of objective image quality metrics to expert radiologists' scoring of diagnostic quality of MR images,'' \emph{IEEE Trans. Med. Imaging}, vol. 39, no. 4, pp. 1064--1072, 2020.
+\bibitem{zbontar} J. Zbontar \etal, ``fastMRI: An open dataset and benchmarks for accelerated MRI,'' arXiv:1811.08839, 2018.
+\bibitem{knoll2019} F. Knoll \etal, ``Advancing machine learning for MR image reconstruction with an open competition: Overview of the 2019 fastMRI challenge,'' \emph{Magn. Reson. Med.}, vol. 84, no. 6, pp. 3054--3070, 2020.
+\bibitem{knolldata} F. Knoll \etal, ``fastMRI: A publicly available raw $k$-space and DICOM dataset of knee images for accelerated MR image reconstruction using machine learning,'' \emph{Radiol. Artif. Intell.}, vol. 2, no. 1, Art. e190007, 2020.
+\bibitem{hammernik} K. Hammernik \etal, ``Learning a variational network for reconstruction of accelerated MRI data,'' \emph{Magn. Reson. Med.}, vol. 79, no. 6, pp. 3055--3071, 2018.
+\bibitem{havlicek} V. Havl\'i\v{c}ek \etal, ``Supervised learning with quantum-enhanced feature spaces,'' \emph{Nature}, vol. 567, no. 7747, pp. 209--212, 2019.
+\bibitem{schuld} M. Schuld and N. Killoran, ``Quantum machine learning in feature Hilbert spaces,'' \emph{Phys. Rev. Lett.}, vol. 122, no. 4, Art. 040504, 2019.
+\bibitem{huang} H.-Y. Huang \etal, ``Power of data in quantum machine learning,'' \emph{Nat. Commun.}, vol. 12, Art. 2631, 2021.
+\bibitem{coppersmith} D. Coppersmith, ``An approximate Fourier transform useful in quantum factoring,'' IBM Research, Yorktown Heights, NY, USA, Tech. Rep. RC19642, 1994.
+\bibitem{nielsen} M. A. Nielsen and I. L. Chuang, \emph{Quantum Computation and Quantum Information}. Cambridge, U.K.: Cambridge Univ. Press, 2000.
+\bibitem{hhl} A. W. Harrow, A. Hassidim, and S. Lloyd, ``Quantum algorithm for linear systems of equations,'' \emph{Phys. Rev. Lett.}, vol. 103, no. 15, Art. 150502, 2009.
+\bibitem{childs} A. M. Childs, R. Kothari, and R. D. Somma, ``Quantum algorithm for systems of linear equations with exponentially improved dependence on precision,'' \emph{SIAM J. Comput.}, vol. 46, no. 6, pp. 1920--1950, 2017.
+\bibitem{aaronson} S. Aaronson, ``Read the fine print,'' \emph{Nat. Phys.}, vol. 11, no. 4, pp. 291--293, 2015.
+\bibitem{kerenidis} I. Kerenidis and A. Prakash, ``Quantum recommendation systems,'' in \emph{Proc. 8th Innov. Theor. Comput. Sci. (ITCS)}, 2017, Art. 49.
+\end{thebibliography}
+
+\begin{IEEEbiographynophoto}{NIHAL JESURAJ}
+is with the Department of Computer Science and Engineering (Artificial
+Intelligence), Amrita Vishwa Vidyapeetham, Bengaluru, India. Research interests
+include accelerated MRI reconstruction, convex optimization, support vector
+machines, and quantum machine learning.
+\end{IEEEbiographynophoto}
+
+\begin{IEEEbiographynophoto}{SHOHAM PRASAD PADHI}
+is with the Department of Computer Science and Engineering (Artificial
+Intelligence), Amrita Vishwa Vidyapeetham, Bengaluru, India. Research interests
+include numerical optimization, statistical validation, and machine learning
+for medical imaging.
+\end{IEEEbiographynophoto}
+
+\EOD
 
 \end{document}

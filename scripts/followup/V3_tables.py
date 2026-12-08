@@ -40,7 +40,7 @@ def main():
     )
     lines.append("\\label{tab:v3compare}")
     lines.append("\\footnotesize")
-    lines.append("\\setlength{\\tabcolsep}{3pt}")
+    lines.append("\\setlength{\\tabcolsep}{5pt}")
     lines.append("\\begin{tabular}{@{}rcrrrr@{}}")
     lines.append("\\toprule")
     lines.append("$R$ & $K$ & M2* & Wavelet-$\\ell_1$ & ADMM & PDHG\\\\")
@@ -61,28 +61,98 @@ def main():
     lines.append("\\end{table*}")
     lines.append("")
 
+    inf = d.get("inference") or []
+    if inf:
+        t = pd.DataFrame(inf)
+        t = t[t.R.isin([2, 4, 6, 8])]
+        lines.append("\\begin{table*}[!tb]")
+        lines.append("\\centering")
+        lines.append(
+            "\\caption{Paired patient-level differences for M2* minus each comparator at 25\\,dB "
+            "(40 patients). A negative PSNR difference means the comparator is better; a negative "
+            "ROI-NMSE difference means M2* is better. $^{*}$ marks Holm $p<0.05$ with a paired "
+            "bootstrap 95\\% CI excluding zero. Post hoc (v4).}"
+        )
+        lines.append("\\label{tab:v3inference}")
+        lines.append("\\footnotesize")
+        lines.append("\\setlength{\\tabcolsep}{4pt}")
+        lines.append("\\begin{tabular}{@{}llrrrr@{}}")
+        lines.append("\\toprule")
+        lines.append("Metric & Comparator & $R=2$ & $R=4$ & $R=6$ & $R=8$\\\\")
+        lines.append("\\midrule")
+        for metric, label in (("psnr", "PSNR (dB)"), ("roi_nmse", "ROI-NMSE")):
+            for j, comp in enumerate(["M0", "M1", "ADMM", "PDHG", "wavelet"]):
+                cells = []
+                for R in (2, 4, 6, 8):
+                    row = t[(t.R == R) & (t.metric == metric) & (t.B == comp)]
+                    if row.empty:
+                        cells.append("--")
+                        continue
+                    r = row.iloc[0]
+                    star = "$^{*}$" if bool(r["significant"]) else ""
+                    nd = 2 if metric == "psnr" else 5
+                    cells.append(f"{float(r['mean_diff']):+.{nd}f}{star}")
+                head = label if j == 0 else ""
+                lines.append(f"{head} & {comp} & " + " & ".join(cells) + "\\\\")
+            if metric == "psnr":
+                lines.append("\\midrule")
+        lines.append("\\bottomrule")
+        lines.append("\\end{tabular}")
+        lines.append("\\end{table*}")
+        lines.append("")
+
     hi = d.get("high_r") or []
+    hm = d.get("high_r_matched") or {}
+    mrows = {(int(r["R"]), r["solver"]): r for r in (hm.get("summary") or [])}
+    best = hm.get("best") or {}
     if hi:
         lines.append("\\begin{table}[!t]")
         lines.append("\\centering")
-        lines.append(
-            "\\caption{Exploratory high-acceleration reconstruction at 25\\,dB, 79 slices. "
-            "Entries are PSNR / SSIM / ROI-NMSE. M2* uses the validation-selected $K$.}"
-        )
+        if mrows:
+            lines.append(
+                "\\caption{Exploratory high-acceleration reconstruction at 25\\,dB, 79 slices. "
+                "Entries are PSNR / SSIM / ROI-NMSE; ADMM and PDHG use the $\\lambda$ matched on "
+                "\\texttt{recon\\_val} and shown in the fourth column. M2* uses the "
+                "validation-selected $K$. Post hoc (v4).}"
+            )
+        else:
+            lines.append(
+                "\\caption{Exploratory high-acceleration reconstruction at 25\\,dB, 79 slices. "
+                "Entries are PSNR / SSIM / ROI-NMSE. M2* uses the validation-selected $K$.}"
+            )
         lines.append("\\label{tab:v3highR}")
         lines.append("\\footnotesize")
-        lines.append("\\begin{tabular}{@{}rlrrr@{}}")
-        lines.append("\\toprule")
-        lines.append("$R$ & Method & PSNR & SSIM & ROI-NMSE\\\\")
+        if mrows:
+            lines.append("\\begin{tabular}{@{}rlrrrr@{}}")
+            lines.append("\\toprule")
+            lines.append("$R$ & Method & $\\lambda$ & PSNR & SSIM & ROI-NMSE\\\\")
+        else:
+            lines.append("\\begin{tabular}{@{}rlrrr@{}}")
+            lines.append("\\toprule")
+            lines.append("$R$ & Method & PSNR & SSIM & ROI-NMSE\\\\")
         lines.append("\\midrule")
         for R in [12, 16]:
             sub = [r for r in hi if int(r["R"]) == R]
-            for i, r in enumerate(sub):
+            entries = []
+            for r in sub:
                 label = {"M0": "M0", "M1": "M1", "M2": "M2*", "WAVELET": "Wavelet"}.get(r["method"], r["method"])
+                entries.append((label, "--", r))
+            for solver in ("ADMM", "PDHG"):
+                r = mrows.get((R, solver))
+                if r is not None:
+                    lam = ((best.get(f"R{R}") or {}).get(solver) or {}).get("lam")
+                    lamtxt = "--" if lam is None else f"{float(lam):g}"
+                    entries.append((solver, lamtxt, dict(psnr=r["psnr_mean"], ssim=r["ssim_mean"], roi_nmse=r["roi_nmse_mean"])))
+            for i, (label, lamtxt, r) in enumerate(entries):
                 head = str(R) if i == 0 else ""
-                lines.append(
-                    f"{head} & {label} & {f(r['psnr'])} & {f(r['ssim'], 3)} & {f(r['roi_nmse'], 4)}\\\\"
-                )
+                if mrows:
+                    lines.append(
+                        f"{head} & {label} & {lamtxt} & {f(r['psnr'])} & {f(r['ssim'], 3)} & {f(r['roi_nmse'], 4)}\\\\"
+                    )
+                else:
+                    lines.append(
+                        f"{head} & {label} & {f(r['psnr'])} & {f(r['ssim'], 3)} & {f(r['roi_nmse'], 4)}\\\\"
+                    )
             if R == 12:
                 lines.append("\\midrule")
         lines.append("\\bottomrule")

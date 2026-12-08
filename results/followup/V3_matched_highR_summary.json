@@ -1,0 +1,77 @@
+{
+ "status": "exploratory (v4 design committed before run)",
+ "design": "V4_DESIGN.md",
+ "note": "Matched-lambda ADMM/PDHG at R=12/16; extends C4 beyond R<=8.",
+ "best": {
+  "R12": {
+   "ADMM": {
+    "lam": 0.01,
+    "psnr_val": 25.288110692877158
+   },
+   "PDHG": {
+    "lam": 0.01,
+    "psnr_val": 25.18862247921267
+   }
+  },
+  "R16": {
+   "ADMM": {
+    "lam": 0.01,
+    "psnr_val": 23.828086147736602
+   },
+   "PDHG": {
+    "lam": 0.01,
+    "psnr_val": 23.767386051613958
+   }
+  }
+ },
+ "summary": [
+  {
+   "R": 12,
+   "snr": 25.0,
+   "solver": "ADMM",
+   "n": 79,
+   "psnr_mean": 25.518044736575554,
+   "psnr_sd": 1.5676307386156598,
+   "ssim_mean": 0.7229905687361391,
+   "roi_nmse_mean": 0.022972360526759005,
+   "outer_mean": 400.0,
+   "wall_s_mean": 14.653682236889779
+  },
+  {
+   "R": 12,
+   "snr": 25.0,
+   "solver": "PDHG",
+   "n": 79,
+   "psnr_mean": 25.42946336030722,
+   "psnr_sd": 1.535861513699542,
+   "ssim_mean": 0.7226764479965603,
+   "roi_nmse_mean": 0.02312588149593247,
+   "outer_mean": 2500.0,
+   "wall_s_mean": 1.7173975501253707
+  },
+  {
+   "R": 16,
+   "snr": 25.0,
+   "solver": "ADMM",
+   "n": 79,
+   "psnr_mean": 24.0959771269116,
+   "psnr_sd": 1.6571551853030182,
+   "ssim_mean": 0.6346500126228649,
+   "roi_nmse_mean": 0.03425683490279506,
+   "outer_mean": 400.0,
+   "wall_s_mean": 14.93869103212499
+  },
+  {
+   "R": 16,
+   "snr": 25.0,
+   "solver": "PDHG",
+   "n": 79,
+   "psnr_mean": 24.036434742283234,
+   "psnr_sd": 1.6264089909748058,
+   "ssim_mean": 0.6349895087916739,
+   "roi_nmse_mean": 0.0342844757719647,
+   "outer_mean": 2500.0,
+   "wall_s_mean": 1.7092788312657843
+  }
+ ]
+}

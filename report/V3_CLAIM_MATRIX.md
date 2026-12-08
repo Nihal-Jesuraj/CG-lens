@@ -2,6 +2,17 @@
 
 **Status:** post-run companion to `scripts/followup/V3_DESIGN.md`. The pre-run design fixed C1–C9 before the v3 runs; this file records what the runs actually showed, the evidence tier, the exact wording the paper may use, and the residual risk. The v2 manuscript is **not pre-registered**. `paper-v2` is immutable; `paper-v3.2` is the current revision (`paper-v3` and `paper-v3.1` are retained for provenance). Draft date: **2026-12-06**; v3.2 wording fixes added 2026-12-07.
 
+
+> **V4 correction notice (2026-12-08).** Three v3 rows are superseded by
+> `report/V4_CLAIM_MATRIX.md`; the historical text below is kept for provenance.
+> (i) C1/C4: the v3 R = 4 `K = 15` was an available-case-mean artefact; the
+> corrected padded-mean stop is `K = 2`, and the R = 4 M2* evaluation is 30.35 dB,
+> not 30.28 dB. (ii) C4/N1: with patient-clustered inference, ADMM leads at
+> R = 4 by 0.40 dB (Holm p < 1e-9) on PSNR and SSIM, but PDHG is statistically
+> indistinguishable from M2* (+0.05 dB, p = 0.22) and does not lead; the old
+> "+0.48/+0.13, PDHG never leads" wording is replaced. (iii) The 10/12 and 12/12
+> equivalence counts refer to E4 and F1 respectively and must be named.
+
 **Provenance of the "pre-declared" label.** This checkout *is* a git repository. `git log` shows `264ed42 "v3 design: claim-to-experiment matrix committed before v3 runs"` as the parent of `f52b820 "v3: matched TV baselines, high-R stress test, segmentation pilot, and quantum diagnostics"`; the tags are `paper-v1`, `paper-v2` (`9323c1b`) and `paper-v3` (`f52b820`). The v3 design therefore precedes the v3 run: C1–C4 are **pre-declared relative to v3**, and **post hoc relative to v2**. Do not call v2 or v3 "pre-registered".
 
 **How to use this file.** This is the single source of truth for what the v3 revision may claim. A sentence may ship only if it is in §3 or is a direct paraphrase of one matrix row. If a new sentence needs a number not in a row, add the row first. If a run does not appear here, it cannot enter the paper. The matrix is deliberately **closed**: the v3 work is finished; new analyses need new data, not another thread.

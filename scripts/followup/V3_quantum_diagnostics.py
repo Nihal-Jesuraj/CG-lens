@@ -62,8 +62,8 @@ def rbf_kernel(Z: np.ndarray, gamma: float) -> np.ndarray:
 
 def main() -> None:
     ap = argparse.ArgumentParser()
-    ap.add_argument("--fold", type=int, default=0)
-    ap.add_argument("--repeat", type=int, default=0)
+    ap.add_argument("--fold", type=int, default=None, help="single fold; omit for all 15 fold-runs")
+    ap.add_argument("--repeat", type=int, default=None, help="single repeat; omit for all")
     ap.add_argument("--n-jobs", type=int, default=2)
     a = ap.parse_args()
 
@@ -75,52 +75,57 @@ def main() -> None:
     sidx = np.array(pool)
     hyper = common.load_hyper()
     X_by_level = build_features(LEVELS, pool, df, img, hyper, a.n_jobs)
-    fo = next(f for f in folds if f["repeat"] == a.repeat and f["fold"] == a.fold)
-    tr, te = np.array(fo["train"]), np.array(fo["test"])
-
     tuning = json.loads((config.RESULTS_DIR / "E9_tuning.json").read_text())["primary"]
     tmap = {(r["level"], r["repeat"], r["fold"], r["model"]): r for r in tuning}
 
-    rows = []
-    for level in LEVELS:
-        X = X_by_level[level]
-        qpar = tmap[(level, a.repeat, a.fold, "qsvm")]
-        rpar = tmap[(level, a.repeat, a.fold, "rbf")]
-        q = int(qpar["q"])
-        pca = pcam.PCA(n_components=q).fit(X[tr])
-        Ztr = pca.transform(X[tr])
-        scaler = fm.AngleScaler(qpar["s"]).fit(Ztr)
-        Phi = apply_map(scaler.transform(Ztr), qpar["map"], qpar["L"])
-        Kq = kn.gram(Phi)
-        gamma = svm.gamma_from_g(rpar["g"], Ztr)
-        Kr = rbf_kernel(Ztr, gamma)
+    if a.repeat is None and a.fold is None:
+        runs = [(f["repeat"], f["fold"]) for f in folds]
+    else:
+        runs = [(0 if a.repeat is None else a.repeat, 0 if a.fold is None else a.fold)]
 
-        rep_q = kn.psd_report(Kq)
-        rep_r = kn.psd_report(Kr)
-        rows.append(
-            dict(
-                level=level,
-                repeat=a.repeat,
-                fold=a.fold,
-                n_train=len(tr),
-                q=q,
-                map=qpar["map"],
-                L=qpar["L"],
-                C_q=float(qpar["C"]),
-                s_q=float(qpar["s"]),
-                C_r=float(rpar["C"]),
-                g_r=float(rpar["g"]),
-                quantum_stable_rank=rep_q["effective_rank"],
-                rbf_stable_rank=rep_r["effective_rank"],
-                quantum_min_eig=rep_q["min_eig"],
-                rbf_min_eig=rep_r["min_eig"],
-                quantum_kta=kn.kernel_target_alignment(Kq, y[tr]),
-                rbf_kta=kn.kernel_target_alignment(Kr, y[tr]),
-                geometric_difference=geom_diff(Kq, Kr),
-                pca_var_retained=float(np.sum(pca.explained_variance_ratio_[:q])),
-            )
-        )
-        print(rows[-1], flush=True)
+    rows = []
+    for repeat, fold in runs:
+      fo = next(f for f in folds if f["repeat"] == repeat and f["fold"] == fold)
+      tr, te = np.array(fo["train"]), np.array(fo["test"])
+      for level in LEVELS:
+          X = X_by_level[level]
+          qpar = tmap[(level, repeat, fold, "qsvm")]
+          rpar = tmap[(level, repeat, fold, "rbf")]
+          q = int(qpar["q"])
+          pca = pcam.PCA(n_components=q).fit(X[tr])
+          Ztr = pca.transform(X[tr])
+          scaler = fm.AngleScaler(qpar["s"]).fit(Ztr)
+          Phi = apply_map(scaler.transform(Ztr), qpar["map"], qpar["L"])
+          Kq = kn.gram(Phi)
+          gamma = svm.gamma_from_g(rpar["g"], Ztr)
+          Kr = rbf_kernel(Ztr, gamma)
+
+          rep_q = kn.psd_report(Kq)
+          rep_r = kn.psd_report(Kr)
+          rows.append(
+              dict(
+                  level=level,
+                  repeat=int(repeat),
+                  fold=int(fold),
+                  n_train=len(tr),
+                  q=q,
+                  map=qpar["map"],
+                  L=qpar["L"],
+                  C_q=float(qpar["C"]),
+                  s_q=float(qpar["s"]),
+                  C_r=float(rpar["C"]),
+                  g_r=float(rpar["g"]),
+                  quantum_stable_rank=rep_q["effective_rank"],
+                  rbf_stable_rank=rep_r["effective_rank"],
+                  quantum_min_eig=rep_q["min_eig"],
+                  rbf_min_eig=rep_r["min_eig"],
+                  quantum_kta=kn.kernel_target_alignment(Kq, y[tr]),
+                  rbf_kta=kn.kernel_target_alignment(Kr, y[tr]),
+                  geometric_difference=geom_diff(Kq, Kr),
+                  pca_var_retained=float(np.sum(pca.explained_variance_ratio_[:q])),
+              )
+          )
+          print(rows[-1], flush=True)
 
     d = pd.DataFrame(rows)
     d.to_csv(OUT / "V3_quantum_diagnostics.csv", index=False)
@@ -142,18 +147,38 @@ def main() -> None:
         .to_dict("records")
     )
 
+    all15 = (
+        d.groupby("level", as_index=False)
+        .agg(
+            n=("fold", "count"),
+            n_folds=("fold", "nunique"),
+            n_repeats=("repeat", "nunique"),
+            quantum_stable_rank_mean=("quantum_stable_rank", "mean"),
+            quantum_stable_rank_sd=("quantum_stable_rank", "std"),
+            rbf_stable_rank_mean=("rbf_stable_rank", "mean"),
+            rbf_stable_rank_sd=("rbf_stable_rank", "std"),
+            quantum_kta_mean=("quantum_kta", "mean"),
+            quantum_kta_sd=("quantum_kta", "std"),
+            rbf_kta_mean=("rbf_kta", "mean"),
+            rbf_kta_sd=("rbf_kta", "std"),
+            geometric_difference_mean=("geometric_difference", "mean"),
+            geometric_difference_sd=("geometric_difference", "std"),
+        )
+        .to_dict("records")
+    )
     common.write_json(
         OUT / "V3_quantum_diagnostics.json",
         dict(
-            status="post hoc / exploratory (v3 design committed before run)",
-            design="V3_DESIGN.md",
+            status="post hoc / exploratory (v4: all 15 fold-runs)",
+            design="V4_DESIGN.md",
             note="E9 remains underpowered; no equivalence claim. Geometric difference is descriptive.",
-            representative_fold=dict(repeat=a.repeat, fold=a.fold),
-            representative=rows,
+            n_runs=len(rows),
+            all_folds=rows,
+            aggregate_15=all15,
             e9_aggregate=agg,
         ),
     )
-    print(pd.DataFrame(agg).to_string(index=False))
+    print(pd.DataFrame(all15).to_string(index=False))
 
 
 if __name__ == "__main__":

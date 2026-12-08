@@ -117,3 +117,26 @@ post hoc or exploratory; none replaces a pre-declared result.
   the post hoc analyses were rerun with NumPy 2.5.4, SciPy 1.18.1, pandas 3.0.6.
   Re-execution is not guaranteed to be bit-identical.
 - E9 plan tags: `e9-prereg` at `f9da241` (2026-11-28 14:38 +0530) and `e9-prereg-amendment-1` at `a362a38` (2026-11-29 11:36 +0530); the primary result file is timestamped 2026-11-29 11:37 +0530. The original plan precedes it by about 21 h; the amendment precedes it by 44 s, so the amendment timing is effectively contemporaneous and is not independent evidence.
+
+## V4 corrections and extensions (post-v3.2)
+
+All values are post hoc relative to v2 and exploratory unless stated. The V4
+design was committed at `fb8abab` before these runs; `paper-v2` is unchanged.
+
+| Claim | Value | Source |
+| --- | --- | --- |
+| M2* corrected validation stop (25 dB) | `K = 1/2/3/5/11/16` at `R = 2/4/6/8/12/16`; only R = 4 changes (15 → 2) | `results/followup/V4_kstar_robustness.json` (`full_K`, `frozen_K`) |
+| R = 4 corrected K gain | +0.060 dB on `recon_val`; +0.069 dB on `recon_eval` (30.28 → 30.35 dB) | `V4_kstar_robustness.json` (`corrected_minus_frozen_psnr`), `V4_m2star_corrected.csv` |
+| K* patient-bootstrap / LOPO stability | R ≤ 8 selects the corrected K; R = 12 bootstrap 95% range 10–12, R = 16 15–19; max regret 0.024 dB | `V4_kstar_robustness.json` (`boot_*`, `lopo_*`) |
+| R = 4 M2* vs ADMM PSNR | +0.404 dB for ADMM, 95% CI [0.330, 0.477], Holm p = 2.5e-10 | `V4_recon_inference.csv` (`mean_diff`, `ci_lo`, `ci_hi`, `p_holm`) |
+| R = 4 M2* vs PDHG PSNR | +0.049 dB for PDHG, CI [−0.039, 0.133], p = 0.22 (not significant) | `V4_recon_inference.csv` |
+| R = 4 M2* vs ADMM ROI-NMSE | +9.8e-5, CI [−1.9e-4, 4.1e-4], p = 0.91 (not significant) | `V4_recon_inference.csv` |
+| R = 4 M2* vs PDHG ROI-NMSE | −4.7e-4 for M2*, CI [−7.9e-4, −1.5e-4], p = 0.012 | `V4_recon_inference.csv` |
+| Joint λ–μ grid at R = 2/4 | same (λ, μ) = (0.01, 0.1) as the sequential rule; gain 0.000 dB | `V3_joint_summary.json` |
+| Quantum diagnostics, 15 fold-runs | ZZ stable rank 1.02–1.19, RBF 1.17–1.24; ZZ KTA 0.011–0.020, RBF 0.022–0.030; geometric difference 404–788 | `V3_quantum_diagnostics.json` (`aggregate_15`) |
+| Jacobi-PCG baseline | at most 2.96× fewer iterations at matched 1e-6 (399 → 135 at μ = 1e-4) | `V3_hhl_pcg.csv` |
+| HHL vs matched CG/PCG | ≥ 1.4e4× matched CG, ≥ 1.5e4× PCG at ε = 1e-6; ε/κ sweep spans 4.4 to 6.3e11 | `V3_hhl_summary.json` (`sensitivity`) |
+| E4 vs F1 TOST counts | E4: 10/12 equivalent (exceptions M0–M2 p = 0.057, M1–M2 p = 0.062); F1: 12/12 | `D4_e4_equivalence.csv`, `F1_equivalence_roi32.csv` |
+| High-R matched solvers (R = 12/16, 79 slices) | R = 12: ADMM 25.52, PDHG 25.43 vs M2* 25.61 dB; R = 16: 24.10, 24.04 vs 24.14 dB; matched λ = 0.01 on validation in both cells | `V3_matched_highR_summary.json`, `V3_matched_highR_solvers.csv` |
+| High-R paired inference | R = 12 M2*−ADMM +0.097 dB (CI [0.070,0.126], p = 2.3e-9), M2*−PDHG +0.186 (p < 1e-10); R = 16 +0.046 (p = 1.2e-7) and +0.107 (p < 1e-10); SSIM favours the solvers by 0.013/0.006 (p < 1e-8); R = 16 ROI differences p = 0.11 | `V4_recon_inference.csv` (R = 12/16 rows) |
+| High-R solver cost | ADMM 14.7/14.9 s per slice, PDHG 1.7 s, M2* 0.63/0.94 s at R = 12/16 | `V3_matched_highR_solvers.csv` (`wall_s`) |

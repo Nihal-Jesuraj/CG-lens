@@ -1,0 +1,45 @@
+{
+ "status": "exploratory (v4 design committed before run)",
+ "design": "V4_DESIGN.md",
+ "rule": "joint grid over the frozen lambda grid (edge rule on lambda) and six mu values",
+ "mu_grid": [
+  0.0001,
+  0.001,
+  0.01,
+  0.1,
+  0.31622776601683794,
+  1.0
+ ],
+ "summary": [
+  {
+   "R": 2,
+   "snr": 25,
+   "n_slices": 30,
+   "sequential_lam": 0.01,
+   "sequential_mu": 0.1,
+   "sequential_psnr": 33.692276849347245,
+   "joint_lam": 0.01,
+   "joint_mu": 0.1,
+   "joint_psnr": 33.692276849347245,
+   "joint_minus_sequential": 0.0,
+   "mu_at_edge": false,
+   "lam_at_edge": false,
+   "n_cells": 42
+  },
+  {
+   "R": 4,
+   "snr": 25,
+   "n_slices": 30,
+   "sequential_lam": 0.01,
+   "sequential_mu": 0.1,
+   "sequential_psnr": 30.254978881982336,
+   "joint_lam": 0.01,
+   "joint_mu": 0.1,
+   "joint_psnr": 30.254978881982336,
+   "joint_minus_sequential": 0.0,
+   "mu_at_edge": false,
+   "lam_at_edge": false,
+   "n_cells": 42
+  }
+ ]
+}

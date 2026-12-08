@@ -1,8 +1,18 @@
 {
- "status": "post hoc / exploratory (v3 design committed before run)",
- "design": "V3_DESIGN.md",
+ "status": "post hoc / exploratory (v4: PCG and precision/conditioning sweeps)",
+ "design": "V4_DESIGN.md",
  "eps": 1e-06,
  "prefactor_grid": [
+  0.1,
+  1.0,
+  10.0
+ ],
+ "eps_grid": [
+  0.001,
+  1e-06,
+  1e-09
+ ],
+ "kappa_factors": [
   0.1,
   1.0,
   10.0
@@ -11,72 +21,145 @@
   "c_prep": 1.0,
   "c_read": 1.0
  },
+ "pcg": [
+  {
+   "operator": "32x32",
+   "N": 1024,
+   "mu": 0.1,
+   "kappa": 17.944723516626695,
+   "cg_iters": 48,
+   "cg_iters_1e6": 22,
+   "cg_converged": true,
+   "pcg_iters": 21,
+   "pcg_converged": true,
+   "pcg_relative_residual": 7.360674444905385e-07
+  },
+  {
+   "operator": "32x32",
+   "N": 1024,
+   "mu": 0.01,
+   "kappa": 44.66241719072195,
+   "cg_iters": 86,
+   "cg_iters_1e6": 41,
+   "cg_converged": true,
+   "pcg_iters": 23,
+   "pcg_converged": true,
+   "pcg_relative_residual": 5.378765389265445e-07
+  },
+  {
+   "operator": "32x32",
+   "N": 1024,
+   "mu": 0.001,
+   "kappa": 404.54671676040897,
+   "cg_iters": 257,
+   "cg_iters_1e6": 126,
+   "cg_converged": true,
+   "pcg_iters": 52,
+   "pcg_converged": true,
+   "pcg_relative_residual": 8.272959121342231e-07
+  },
+  {
+   "operator": "32x32",
+   "N": 1024,
+   "mu": 0.0001,
+   "kappa": 4019.495217526368,
+   "cg_iters": 790,
+   "cg_iters_1e6": 399,
+   "cg_converged": true,
+   "pcg_iters": 135,
+   "pcg_converged": true,
+   "pcg_relative_residual": 9.59677294789438e-07
+  }
+ ],
  "summary": [
   {
    "operator": "32x32",
    "N": 1024,
    "kappa": 17.944723516625807,
    "cg_work_proxy": 491520.0,
+   "pcg_work_proxy": 215040.0,
    "hhl_depth_proxy": 3220131020.881433,
    "state_prep_proxy": 1048576.0,
    "readout_proxy": 1024.0,
    "hhl_total_proxy": 3221180620.881433,
    "hhl_total_over_cg": 6553.508750165676,
-   "hhl_total_vt_over_cg": 367.2217512334352
+   "hhl_total_vt_over_cg": 367.2217512334352,
+   "hhl_total_over_pcg": 14979.44857180726,
+   "hhl_total_over_cg_1e6": 14298.56454581602
   },
   {
    "operator": "32x32",
    "N": 1024,
    "kappa": 44.66241719072539,
    "cg_work_proxy": 880640.0,
+   "pcg_work_proxy": 235520.0,
    "hhl_depth_proxy": 19947315093.184032,
    "state_prep_proxy": 1048576.0,
    "readout_proxy": 1024.0,
    "hhl_total_proxy": 19948364693.184032,
    "hhl_total_over_cg": 22652.121971729688,
-   "hhl_total_vt_over_cg": 508.35048590485775
+   "hhl_total_vt_over_cg": 508.35048590485775,
+   "hhl_total_over_pcg": 84699.23867690231,
+   "hhl_total_over_cg_1e6": 47514.20706265252
   },
   {
    "operator": "32x32",
    "N": 1024,
    "kappa": 404.5467167603712,
    "cg_work_proxy": 2631680.0,
+   "pcg_work_proxy": 532480.0,
    "hhl_depth_proxy": 1636580460415.9602,
    "state_prep_proxy": 1048576.0,
    "readout_proxy": 1024.0,
    "hhl_total_proxy": 1636581510015.9602,
    "hhl_total_over_cg": 621877.0937256658,
-   "hhl_total_vt_over_cg": 1537.6173271840469
+   "hhl_total_vt_over_cg": 1537.6173271840469,
+   "hhl_total_over_pcg": 3073507.9439903097,
+   "hhl_total_over_cg_1e6": 1268431.8499007628
   },
   {
    "operator": "32x32",
    "N": 1024,
    "kappa": 4019.495217526536,
    "cg_work_proxy": 8110080.0,
+   "pcg_work_proxy": 1382400.0,
    "hhl_depth_proxy": 161563418037187.0,
    "state_prep_proxy": 1048576.0,
    "readout_proxy": 1024.0,
    "hhl_total_proxy": 161563419086787.0,
    "hhl_total_over_cg": 19921310.158073287,
-   "hhl_total_vt_over_cg": 4956.3015130880785
+   "hhl_total_vt_over_cg": 4956.3015130880785,
+   "hhl_total_over_pcg": 116871686.26069662,
+   "hhl_total_over_cg_1e6": 39543051.74234096
   },
   {
    "operator": "128x128",
    "N": 16384,
    "kappa": 32.49044500239292,
    "cg_work_proxy": 11927552.0,
+   "pcg_work_proxy": null,
    "hhl_depth_proxy": 14778806230.349266,
    "state_prep_proxy": 268435456.0,
    "readout_proxy": 16384.0,
    "hhl_total_proxy": 15047258070.349266,
    "hhl_total_over_cg": 1261.5545981563748,
-   "hhl_total_vt_over_cg": 60.64262558096589
+   "hhl_total_vt_over_cg": 60.64262558096589,
+   "hhl_total_over_pcg": null,
+   "hhl_total_over_cg_1e6": null
   }
  ],
- "conclusion": "Charging state preparation and readout does not close the gap at either size; the total HHL proxy is larger than the CG work proxy in every prefactor cell reported. This is a gate-count argument, not a runtime measurement.",
+ "sensitivity": {
+  "min_total_over_cg": 4.356421424845983,
+  "max_total_over_cg": 629847406894.0145,
+  "min_total_over_pcg": 14979.44857180726,
+  "min_total_over_cg_at_1e6": 14298.56454581602,
+  "max_pcg_speedup_over_cg": 2.9555555555555557
+ },
+ "conclusion": "At matched 1e-6 precision, Jacobi preconditioning reduces the measured 32x32 CG iteration count by at most 2.96x. The charged HHL proxy remains 1.4e+04x or more above the matched-precision CG work proxy and 1.5e+04x or more above the PCG proxy. Across eps in [0.001, 1e-06, 1e-09] and kappa factors [0.1, 1.0, 10.0] the total/CG ratio ranges 4.4e+00 to 6.3e+11. This is a gate-count argument, not a runtime measurement.",
  "caveats": [
   "No quantum hardware or quantum reconstruction simulation is used.",
   "The prefactors are dimensionless gate-count units, not seconds.",
-  "The CG side is the hand-written solver at a fixed tolerance, not an optimised classical baseline."
+  "The PCG baseline is measured on the 32x32 study operator only; the 128x128 row keeps the unpreconditioned CG count.",
+  "The wavelet-FISTA matvecs in V3_wavelet.csv solve a different (nonlinear) problem and are not part of this ratio."
  ]
 }

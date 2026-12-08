@@ -560,6 +560,55 @@ def reconstruct_highR_one(i, x, mask, R, snr, method, params):
     )
 
 
+def run_matched_highR(n_jobs: int, quick: bool) -> None:
+    """Matched-lambda ADMM/PDHG at R = 12 and 16 (V4 design, D2)."""
+    df, splits = _load()
+    val = list(splits["recon_val"]["slice_index"])
+    ev = list(splits["recon_eval"]["slice_index"])
+    if quick:
+        val = common.pick_quick(df, val, 4)
+        ev = ev[:6]
+    snr = config.SNR_PRIMARY
+    tuning, evrows, best_all = [], [], {}
+    for R in HIGH_R:
+        print(f"V4 matched high-R tune R={R} SNR={snr} on {len(val)} val slices", flush=True)
+        best, rows = tune_matched_cell(R, snr, val, n_jobs)
+        tuning.extend(rows)
+        best_all[R] = {s: dict(lam=float(v[0]), psnr_val=float(v[1])) for s, v in best.items()}
+        for s, (lam, _) in best.items():
+            print(f"V4 matched high-R eval R={R} {s} lam={lam:.3g}", flush=True)
+            evrows.extend(
+                Parallel(n_jobs=n_jobs)(delayed(matched_one)(i, IMG[i], MSK[i], R, snr, lam, s) for i in ev)
+            )
+    pd.DataFrame(tuning).to_csv(OUT / "V3_matched_highR_tuning.csv", index=False)
+    d = pd.DataFrame(evrows)
+    d.to_csv(OUT / "V3_matched_highR_solvers.csv", index=False)
+    summary = (
+        d.groupby(["R", "snr", "solver"], as_index=False)
+        .agg(
+            n=("slice_index", "count"),
+            psnr_mean=("psnr", "mean"),
+            psnr_sd=("psnr", "std"),
+            ssim_mean=("ssim", "mean"),
+            roi_nmse_mean=("roi_nmse", "mean"),
+            outer_mean=("outer", "mean"),
+            wall_s_mean=("wall_s", "mean"),
+        )
+        .to_dict("records")
+    )
+    common.write_json(
+        OUT / "V3_matched_highR_summary.json",
+        dict(
+            status="exploratory (v4 design committed before run)",
+            design="V4_DESIGN.md",
+            note="Matched-lambda ADMM/PDHG at R=12/16; extends C4 beyond R<=8.",
+            best={f"R{R}": v for R, v in best_all.items()},
+            summary=summary,
+        ),
+    )
+    print(pd.DataFrame(summary).to_string(index=False))
+
+
 def run_highR(n_jobs: int, quick: bool) -> None:
     df, splits = _load()
     ev = list(splits["recon_eval"]["slice_index"])
@@ -631,7 +680,7 @@ def run_highR(n_jobs: int, quick: bool) -> None:
 
 def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__)
-    ap.add_argument("--stage", choices=["m2tune", "wavelet", "m2star", "matched", "highR", "all"], required=True)
+    ap.add_argument("--stage", choices=["m2tune", "wavelet", "m2star", "matched", "matchedHighR", "highR", "all"], required=True)
     ap.add_argument("--n-jobs", type=int, default=1)
     ap.add_argument("--quick", action="store_true")
     a = ap.parse_args()
@@ -646,6 +695,8 @@ def main() -> None:
         run_m2star(a.n_jobs, a.quick)
     if a.stage in ("matched", "all"):
         run_matched(a.n_jobs, a.quick)
+    if a.stage in ("matchedHighR", "all"):
+        run_matched_highR(a.n_jobs, a.quick)
     if a.stage in ("highR", "all"):
         run_highR(a.n_jobs, a.quick)
     print(f"V3 recon stage={a.stage} done in {time.time() - t0:.1f}s", flush=True)
