@@ -8,7 +8,39 @@ V3 matrix only where a row below says so.
 
 All V4 analyses are **post hoc relative to v2** and **exploratory** unless the
 row says otherwise. No new patients, no new dataset, no new confirmatory family.
-`paper-v2` remains immutable.
+`paper-v2` is not moved.
+
+---
+
+## 0. v4.1 supersession (joint λ–μ–K; rule committed `4a61ec3`)
+
+The v4 rows **D1**, **D3** and **D4** below are superseded where the joint rule
+changes the operating point. The v4 numbers remain in the record as provenance.
+
+- **R = 4 operating point.** The v4.1 rule (padded mean over all 30 `recon_val`
+  slices; joint λ × μ × K; committed in `V4_1_DESIGN.md` at `4a61ec3` before the
+  grid run) selects μ = 0.01, K = 2, λ = 0.01 and evaluates at 30.90 dB. The
+  paired difference to matched ADMM flips from −0.40 dB [−0.48, −0.33] at the
+  v4 point to **+0.15 dB [0.09, 0.22]**, Holm p = 6.3e-5. The v3 point
+  (μ = 0.1, K = 15) evaluates at 30.28 dB and gives ADMM +0.48 dB [0.40, 0.55].
+  The mechanism is μ: the padded validation mean is 30.88 dB at μ = 0.01
+  against 30.32 dB at μ = 0.1. All three points are reported in
+  `tab:v4points`; the R = 4 solver ranking is **unresolved**.
+- **Allowed:** "Under the v4.1 joint rule M2* is 0.15 dB above matched ADMM at
+  R = 4; under the v3 rule ADMM is 0.48 dB above M2*. The sign depends on the
+  selection rule, so the comparison is unresolved."
+- **Forbidden:** "M2* beats ADMM" (unqualified); "ADMM beats M2*" (unqualified);
+  "IRLS is the best solver"; "the corrected rule shows M2* is superior."
+- **D2 is unchanged.** The high-R point is μ = 0.001, K = 11/16 under both rules,
+  so the R = 12/16 numbers stand.
+- **D8 (new, F1 high-R).** The gate-passing ROI crop is null at R = 12/16:
+  M2−M0 = −0.005 [−0.020, 0.009] and +0.024 [−0.000, 0.049], Holm p = 1.00 and
+  0.74 over the three-pair family. The texture set (gate failed) gives +0.079
+  and +0.050 but no Holm-significant pair and carries no evidential weight.
+  Allowed: "the F1 null persists at high acceleration for the gate-passing
+  feature map." Forbidden: "high-R F1 shows a reconstruction benefit" (texture
+  only, gate failed) and "R = 16 is equivalent" (MDE 0.059–0.070 exceeds the
+  ±0.03 margin).
 
 ---
 

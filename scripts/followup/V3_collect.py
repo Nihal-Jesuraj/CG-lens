@@ -117,8 +117,40 @@ def m2star_gate():
     return out
 
 
-def main_table():
-    m2 = {r["R"]: r for r in m2star_gate() if r["snr"] == "25.0"}
+def joint_gate():
+    """Joint lambda--mu--K operating point from v4.1 (post hoc).
+
+    The selection rule was committed in ``V4_1_DESIGN.md`` (4a61ec3) before the
+    grid run.  The old v3/v4 points are kept separately for the operating-point
+    comparison.
+    """
+    ev = OUT / "V4_1_m2star_eval.csv"
+    summ = _read_json("V4_1_summary.json")
+    if not ev.exists() or not summ:
+        return []
+    d = pd.read_csv(ev)
+    out = []
+    for R in sorted(d.R.unique()):
+        rec = (summ.get("summary") or {}).get(f"R{int(R)}")
+        if not rec:
+            continue
+        sub = d[(d.R == R) & (pd.to_numeric(d.snr, errors="coerce") == 25.0)]
+        if not len(sub):
+            continue
+        out.append(
+            dict(
+                R=int(R), snr="25.0", K=int(rec["K"]), lam=float(rec["lam"]), mu=float(rec["mu"]),
+                val_psnr=float(rec["val_psnr"]), eval_psnr=float(sub.psnr.mean()),
+                ssim=float(sub.ssim.mean()), roi_nmse=float(sub.roi_nmse.mean()),
+                matvecs=float(sub.matvecs.mean()), wall_s=float(sub.wall_s.mean()),
+                delta_vs_30=float("nan"), delta_vs_k3=float("nan"), delta_vs_k5=float("nan"),
+            )
+        )
+    return out
+
+
+def main_table(m2star=None):
+    m2 = {r["R"]: r for r in (m2star if m2star is not None else m2star_gate()) if r["snr"] == "25.0"}
     wav = pd.read_csv(OUT / "V3_wavelet.csv")
     wav = wav[wav.snr == 25.0]
     wsp = {int(r.R): r for _, r in wav.groupby("R", as_index=False).mean(numeric_only=True).iterrows()}
@@ -172,21 +204,31 @@ def high_r_table():
 
 
 def main():
+    joint = joint_gate()
+    old = m2star_gate()
+    # The 25 dB cells use the joint v4.1 point; the noise-free cells have no
+    # v4.1 rerun and keep their v3 selection.
+    m2star = joint + [r for r in old if r["snr"] != "25.0"]
+    inf_path = OUT / "V4_1_inference.csv"
+    inf = pd.read_csv(inf_path) if inf_path.exists() else None
+    if inf is not None and "operating_point" in inf:
+        inf = inf[inf.operating_point == "v4.1_joint"]
+    ops = OUT / "V4_1_operating_points.csv"
     doc = dict(
-        design="V3_DESIGN.md",
-        status="post hoc / exploratory (v3 design committed before run)",
-        m2star=m2star_gate(),
-        comparison_25db=main_table(),
+        design="V4_1_DESIGN.md (joint rule, commit 4a61ec3) and V3_DESIGN.md",
+        status="post hoc / exploratory (joint rule committed before the grid run; correction after the v3/v4 results)",
+        m2star=m2star,
+        comparison_25db=main_table(m2star),
         high_r=high_r_table(),
         quantum=_read_json("V3_quantum_diagnostics.json"),
         hhl=_read_json("V3_hhl_summary.json"),
         classification=_read_json("V3_highR_classification_summary.json"),
         segmentation=_read_json("V3_segmentation_pilot.json"),
         mu_extension=_read_json("V3_mu_extension_summary.json"),
-        inference=(
-            pd.read_csv(OUT / "V4_recon_inference.csv").to_dict("records")
-            if (OUT / "V4_recon_inference.csv").exists() else None
-        ),
+        inference=(inf.to_dict("records") if inf is not None and len(inf) else None),
+        operating_inference=(pd.read_csv(inf_path).to_dict("records") if inf_path.exists() else None),
+        operating_points=(pd.read_csv(ops).to_dict("records") if ops.exists() else None),
+        joint_summary=_read_json("V4_1_summary.json"),
         kstar=_read_json("V4_kstar_robustness.json"),
         joint=_read_json("V3_joint_summary.json"),
         high_r_matched=_read_json("V3_matched_highR_summary.json"),

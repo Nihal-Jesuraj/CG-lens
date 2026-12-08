@@ -37,6 +37,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 
 import config
 from src import common, pca as pcam, svm
+from src.followup_stats import aggregate_quantum_runs
 from src.quantum import feature_maps as fm, kernels as kn
 from experiments.e9_qsvm import (
     apply_map, build_features, load_folds, load_pool,
@@ -147,25 +148,7 @@ def main() -> None:
         .to_dict("records")
     )
 
-    all15 = (
-        d.groupby("level", as_index=False)
-        .agg(
-            n=("fold", "count"),
-            n_folds=("fold", "nunique"),
-            n_repeats=("repeat", "nunique"),
-            quantum_stable_rank_mean=("quantum_stable_rank", "mean"),
-            quantum_stable_rank_sd=("quantum_stable_rank", "std"),
-            rbf_stable_rank_mean=("rbf_stable_rank", "mean"),
-            rbf_stable_rank_sd=("rbf_stable_rank", "std"),
-            quantum_kta_mean=("quantum_kta", "mean"),
-            quantum_kta_sd=("quantum_kta", "std"),
-            rbf_kta_mean=("rbf_kta", "mean"),
-            rbf_kta_sd=("rbf_kta", "std"),
-            geometric_difference_mean=("geometric_difference", "mean"),
-            geometric_difference_sd=("geometric_difference", "std"),
-        )
-        .to_dict("records")
-    )
+    all15 = aggregate_quantum_runs(d)
     common.write_json(
         OUT / "V3_quantum_diagnostics.json",
         dict(

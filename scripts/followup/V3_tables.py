@@ -33,10 +33,10 @@ def main():
     lines.append("\\begin{table*}[!tb]")
     lines.append("\\centering")
     lines.append(
-        "\\caption{v3 reconstruction comparison at 25\\,dB on all 79 \\texttt{recon\\_eval} "
-        "slices. Entries are PSNR (dB) / SSIM / ROI-NMSE. M2* uses the $K$ selected on "
-        "\\texttt{recon\\_val} (column $K$). ADMM and PDHG use their own matched $\\lambda$. "
-        "Post hoc (v3); see Section~\\ref{sec:v3recon}.}"
+        "\\caption{v4.1 reconstruction comparison at 25\\,dB on all 79 \\texttt{recon\\_eval} "
+        "slices. Entries are PSNR (dB) / SSIM / ROI-NMSE. M2* uses the joint $\\lambda$--$\\mu$--$K$ "
+        "point selected on \\texttt{recon\\_val} (column $K$); ADMM and PDHG tune their own $\\lambda$. "
+        "Post hoc; see Section~\\ref{sec:v3recon}.}"
     )
     lines.append("\\label{tab:v3compare}")
     lines.append("\\footnotesize")
@@ -69,9 +69,9 @@ def main():
         lines.append("\\centering")
         lines.append(
             "\\caption{Paired patient-level differences for M2* minus each comparator at 25\\,dB "
-            "(40 patients). A negative PSNR difference means the comparator is better; a negative "
-            "ROI-NMSE difference means M2* is better. $^{*}$ marks Holm $p<0.05$ with a paired "
-            "bootstrap 95\\% CI excluding zero. Post hoc (v4).}"
+            "(40 patients), with M2* at the v4.1 joint point. A negative PSNR difference means the "
+            "comparator is better; a negative ROI-NMSE difference means M2* is better. $^{*}$ marks "
+            "Holm $p<0.05$ with a paired bootstrap 95\\% CI excluding zero. Post hoc.}"
         )
         lines.append("\\label{tab:v3inference}")
         lines.append("\\footnotesize")
@@ -99,6 +99,59 @@ def main():
         lines.append("\\bottomrule")
         lines.append("\\end{tabular}")
         lines.append("\\end{table*}")
+        lines.append("")
+
+    ops = d.get("operating_points") or []
+    oinf = d.get("operating_inference") or []
+    if ops:
+        t = pd.DataFrame(ops)
+        ti = pd.DataFrame(oinf) if oinf else pd.DataFrame()
+        admm4 = next((r.get("admm_psnr") for r in d["comparison_25db"] if int(r["R"]) == 4), None)
+        lines.append("\\begin{table}[!t]")
+        lines.append("\\centering")
+        lines.append(
+            "\\caption{The $R=4$ operating point is selection-rule dependent. M2* PSNR is on the "
+            "79 \\texttt{recon\\_eval} slices; $\\Delta$ is the patient-level difference to matched "
+            "ADMM (30.76\\,dB) with a paired bootstrap 95\\% CI. The v4.1 rule was committed in "
+            "\\texttt{V4\\_1\\_DESIGN.md} (4a61ec3) before the grid run; the older two rows are "
+            "reported for comparison.}"
+        )
+        lines.append("\\label{tab:v4points}")
+        lines.append("\\footnotesize")
+        lines.append("\\setlength{\\tabcolsep}{4pt}")
+        lines.append("\\begin{tabular}{@{}lrrrrrr@{}}")
+        lines.append("\\toprule")
+        lines.append("Rule & $\\mu$ & $K$ & Val. & Eval & $\\Delta$ & 95\\% CI\\\\")
+        lines.append("\\midrule")
+        names = {
+            "v3_selected": "v3 sequential (available-case mean)",
+            "v4_corrected_K": "v4 padded $K$, $\\mu$ fixed",
+            "v4.1_joint": "v4.1 joint $\\lambda$--$\\mu$--$K$",
+        }
+        op_key = {"v3_selected": "v3_selected", "v4_corrected_K": "v4_corrected", "v4.1_joint": "v4.1_joint"}
+        for key in ("v3_selected", "v4_corrected_K", "v4.1_joint"):
+            r = t[(t.R == 4) & (t.point == key)]
+            if r.empty:
+                continue
+            r = r.iloc[0]
+            star = ""
+            ci = "--"
+            delta = float(r["eval_psnr"] - float(admm4)) if admm4 is not None else None
+            if not ti.empty:
+                q = ti[(ti.operating_point == op_key[key]) & (ti.R == 4) & (ti.metric == "psnr") & (ti.B == "ADMM")]
+                if not q.empty:
+                    q = q.iloc[0]
+                    star = "$^{*}$" if bool(q["significant"]) else ""
+                    ci = f"[{float(q['ci_lo']):+.2f}, {float(q['ci_hi']):+.2f}]"
+                    delta = float(q["mean_diff"])
+            lines.append(
+                f"{names[key]} & {float(r['mu']):g} & {int(r['K'])} & "
+                f"{f(r['val_psnr_padded'])} & {f(r['eval_psnr'])} & "
+                f"{f(delta, 2) if delta is not None else '--'}{star} & {ci}\\\\"
+            )
+        lines.append("\\bottomrule")
+        lines.append("\\end{tabular}")
+        lines.append("\\end{table}")
         lines.append("")
 
     hi = d.get("high_r") or []

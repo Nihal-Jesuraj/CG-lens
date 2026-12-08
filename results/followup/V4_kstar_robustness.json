@@ -1,7 +1,7 @@
 {
- "status": "exploratory (v4 design committed before run)",
+ "status": "post hoc correction (v4); the v4 design planned only a stability check and kept the frozen K*",
  "design": "V4_DESIGN.md",
- "rule": "recompute K* on patient bootstrap / leave-one-patient-out means; frozen K* unchanged",
+ "rule": "post hoc: the v3 available-case mean was replaced by a padded mean after the defect was diagnosed; K* is recomputed on patient bootstrap / leave-one-patient-out means; the corrected K* is reported, not the frozen v3 K*",
  "seed": 2430,
  "summary": {
   "R2": {
@@ -510,5 +510,6 @@
     ]
    }
   }
- }
+ },
+ "design_note": "V4_DESIGN.md D4 said no new operating point would be adopted. The padded-mean correction was made after the v4 runs; it uses recon_val only and is labelled post hoc in the manuscript."
 }

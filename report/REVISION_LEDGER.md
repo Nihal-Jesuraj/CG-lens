@@ -140,3 +140,27 @@ design was committed at `fb8abab` before these runs; `paper-v2` is unchanged.
 | High-R matched solvers (R = 12/16, 79 slices) | R = 12: ADMM 25.52, PDHG 25.43 vs M2* 25.61 dB; R = 16: 24.10, 24.04 vs 24.14 dB; matched λ = 0.01 on validation in both cells | `V3_matched_highR_summary.json`, `V3_matched_highR_solvers.csv` |
 | High-R paired inference | R = 12 M2*−ADMM +0.097 dB (CI [0.070,0.126], p = 2.3e-9), M2*−PDHG +0.186 (p < 1e-10); R = 16 +0.046 (p = 1.2e-7) and +0.107 (p < 1e-10); SSIM favours the solvers by 0.013/0.006 (p < 1e-8); R = 16 ROI differences p = 0.11 | `V4_recon_inference.csv` (R = 12/16 rows) |
 | High-R solver cost | ADMM 14.7/14.9 s per slice, PDHG 1.7 s, M2* 0.63/0.94 s at R = 12/16 | `V3_matched_highR_solvers.csv` (`wall_s`) |
+
+## V4.1 joint selection (post-v4)
+
+The v4 rule padded `K` but held `mu` fixed. The v4.1 rule selects `lambda`,
+`mu` and `K` jointly on a padded mean over all 30 `recon_val` slices, with the
+rule committed at `4a61ec3` (`V4_1_DESIGN.md`) before the grid run. It
+**supersedes** the v4 rows above where the operating point changes; the v4 rows
+are retained as provenance.
+
+| Claim | Value | Source |
+| --- | --- | --- |
+| Joint operating points, 25 dB | `(lambda, mu, K)` = (0.01, 0.001, 1), (0.01, 0.01, 2), (0.01, 0.01, 3), (0.01, 0.001, 5), (0.01, 0.001, 11), (0.01, 0.001, 16) at `R = 2/4/6/8/12/16` | `V4_1_summary.json` (`summary`) |
+| Joint point evaluation PSNR | 34.36, 30.88, 29.07, 27.68, 25.40, 23.86 dB on validation; 34.44, 30.90, 29.08, 27.78, 25.61, 24.14 dB on evaluation | `V4_1_operating_points.csv` |
+| R = 4 padded validation mean | 30.88 dB at mu = 0.01 vs 30.32 dB at mu = 0.1; the v3 mu = 0.1 selection was an available-case-mean artefact | `V4_1_joint_grid.csv` |
+| R = 4 M2* vs ADMM, three points | v3 (mu 0.1, K 15) 30.28 dB, ADMM +0.48; v4 (mu 0.1, K 2) 30.35 dB, ADMM +0.40; v4.1 joint 30.90 dB, M2* +0.15 [0.09, 0.22], Holm p = 6.3e-5 | `V4_1_operating_points.csv`, `V4_1_inference.csv` |
+| R = 2/6/8/12/16 M2* − ADMM | +0.69, +0.11, +0.07, +0.10, +0.05 dB at the joint point (all positive; R = 2/6/8 also have positive lower CI bounds) | `V4_1_inference.csv` |
+| K* bootstrap and LOPO at the joint cell | R = 2/4/6/8 select K = 1/2/3/5 in every bootstrap draw and every leave-one-patient-out fit; R = 12 95% range K = 10–12, R = 16 15–19; max regret 0.054 dB | `V4_1_kstar_bootstrap.json` |
+| F1 high-R, gate-passing ROI crop | R = 12: M2−M0 −0.005 [−0.020, 0.009], Holm p = 1.00, 5/6 TOST-equivalent; R = 16: +0.024 [−0.000, 0.049], p = 0.74, 0/6 equivalent (MDE 0.059–0.070) | `F1_highR_summary.json`, `F1_highR_equivalence_roi32_R12/R16.csv` |
+| F1 high-R, texture (gate failed) | R = 12: +0.079; R = 16: +0.050; no Holm-significant pair | `F1_highR_summary.json` |
+
+**Superseded v4 row:** "Joint λ–μ grid at R = 2/4 selects (0.01, 0.1)" applied a
+42-cell grid at fixed `K` and an available-case mean. The v4.1 grid is
+`7 x 6 x 31` on a padded mean and selects `mu = 0.01` at `R = 4`.
+

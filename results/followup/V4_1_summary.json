@@ -1,0 +1,89 @@
+{
+ "status": "post hoc; joint selection rule fixed in V4_1_DESIGN.md (commit 4a61ec3) before the grid run",
+ "design": "V4_1_DESIGN.md",
+ "design_commit": "4a61ec3",
+ "rule": "padded mean over all 30 recon_val slices; K* = smallest K within 0.01 dB of the cell maximum; select (lambda, mu, K*) by highest padded validation mean; ties: smallest K, smallest mu, largest lambda",
+ "lam_grid": [
+  0.0001,
+  0.00031622776601683794,
+  0.001,
+  0.0031622776601683794,
+  0.01,
+  0.03162277660168379,
+  0.1
+ ],
+ "mu_grid": [
+  0.0001,
+  0.001,
+  0.01,
+  0.1,
+  0.31622776601683794,
+  1.0
+ ],
+ "K_max": 30,
+ "tie_db": 0.01,
+ "cell_tie": 1e-09,
+ "summary": {
+  "R2": {
+   "lam": 0.01,
+   "mu": 0.001,
+   "K": 1,
+   "val_psnr": 34.35867207422229,
+   "lam_at_edge": false,
+   "mu_at_edge": false,
+   "n_slices": 30,
+   "n_curves": 30
+  },
+  "R4": {
+   "lam": 0.01,
+   "mu": 0.01,
+   "K": 2,
+   "val_psnr": 30.87645468054782,
+   "lam_at_edge": false,
+   "mu_at_edge": false,
+   "n_slices": 30,
+   "n_curves": 30
+  },
+  "R6": {
+   "lam": 0.01,
+   "mu": 0.01,
+   "K": 3,
+   "val_psnr": 29.073443381245614,
+   "lam_at_edge": false,
+   "mu_at_edge": false,
+   "n_slices": 30,
+   "n_curves": 30
+  },
+  "R8": {
+   "lam": 0.01,
+   "mu": 0.001,
+   "K": 5,
+   "val_psnr": 27.680334322967777,
+   "lam_at_edge": false,
+   "mu_at_edge": false,
+   "n_slices": 30,
+   "n_curves": 30
+  },
+  "R12": {
+   "lam": 0.01,
+   "mu": 0.001,
+   "K": 11,
+   "val_psnr": 25.40126386871182,
+   "lam_at_edge": false,
+   "mu_at_edge": false,
+   "n_slices": 30,
+   "n_curves": 30
+  },
+  "R16": {
+   "lam": 0.01,
+   "mu": 0.001,
+   "K": 16,
+   "val_psnr": 23.864420144208633,
+   "lam_at_edge": false,
+   "mu_at_edge": false,
+   "n_slices": 30,
+   "n_curves": 30
+  }
+ },
+ "design_commit_full": "4a61ec3 (v4.1: fix joint lambda-mu-K selection rule before the grid run)"
+}

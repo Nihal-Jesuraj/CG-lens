@@ -144,3 +144,40 @@ def nlcg(f, grad, x0, c1=None, shrink=None, restart=None, rtol=None, maxit=None,
         d = -gn + (0.0 if k % restart == 0 else beta) * d
         g = gn
     return NLCGResult(x, k, nfun, ngrad, hist, conv, ok)
+
+
+def jacobi_pcg(matvec, b, diag, rtol=None, maxit=None):
+    """Jacobi-preconditioned CG for an SPD system; returns (x, iters, converged).
+
+    Baseline helper for the HHL cost comparison.  ``diag`` must be the positive
+    diagonal of the same operator.
+    """
+    rtol = config.CG_RTOL if rtol is None else float(rtol)
+    maxit = config.CG_MAXIT if maxit is None else int(maxit)
+    b = np.asarray(b, dtype=np.float64)
+    diag = np.asarray(diag, dtype=np.float64)
+    if diag.shape != b.shape or np.any(diag <= 0):
+        raise ValueError("diag must be positive and match b")
+    x = np.zeros_like(b)
+    r = b.copy()
+    bn = float(np.linalg.norm(b))
+    if bn == 0.0:
+        return x, 0, True
+    z = r / diag
+    p = z.copy()
+    rz = float(np.dot(r, z))
+    for k in range(1, maxit + 1):
+        Ap = matvec(p)
+        pAp = float(np.dot(p, Ap))
+        if pAp <= 0:
+            raise NonSPDError(f"p^T A p = {pAp:.3e} <= 0 at iteration {k}")
+        alpha = rz / pAp
+        x += alpha * p
+        r -= alpha * Ap
+        if np.linalg.norm(r) <= rtol * bn:
+            return x, k, True
+        z = r / diag
+        rz_new = float(np.dot(r, z))
+        p = z + (rz_new / rz) * p
+        rz = rz_new
+    return x, maxit, False

@@ -45,7 +45,7 @@ def _snr(d: pd.DataFrame) -> pd.DataFrame:
     return d
 
 
-def build_slice_table() -> pd.DataFrame:
+def build_slice_table(m2star_path: Path | None = None, m2star_label: str = "M2*") -> pd.DataFrame:
     """One row per (slice, R, method) at 25 dB, with patient id."""
     frames = []
 
@@ -55,27 +55,33 @@ def build_slice_table() -> pd.DataFrame:
     e1 = e1[["slice_index", "pid", "method", "R", "psnr", "ssim", "roi_nmse"]]
     frames.append(e1)
 
-    # M2*: use the corrected padded-mean selection when it exists.  The v3
-    # available-case selection is retained only as provenance.
+    # M2*: default is the corrected padded-mean selection.  A caller can pass a
+    # different evaluation file (e.g. the v3 or v4.1 point) and label.
     pid = pd.read_csv(config.RESULTS_DIR / "e1_metrics.csv")[["slice_index", "pid"]].drop_duplicates()
-    corrected = OUT / "V4_m2star_corrected.csv"
-    if corrected.exists():
-        m2s = _snr(pd.read_csv(corrected))
+    if m2star_path is not None:
+        m2s = _snr(pd.read_csv(m2star_path))
         m2s = m2s[m2s.snr == "25"].copy()
-        m2s["method"] = "M2*"
+        m2s["method"] = m2star_label
         m2s = m2s.merge(pid, on="slice_index", how="left")
     else:
-        sel = _snr(pd.read_csv(OUT / "V3_m2star_selection.csv"))
-        m2 = _snr(pd.read_csv(OUT / "V3_m2star.csv"))
-        rows = []
-        for _, r in sel[sel.selected].iterrows():
-            R, snr, K = int(r.R), str(r.snr), int(r.K)
-            if snr != "25":
-                continue
-            sub = m2[(m2.R == R) & (m2.snr == snr) & (m2.outer_cap == K)].copy()
-            sub["method"] = "M2*"
-            rows.append(sub)
-        m2s = pd.concat(rows, ignore_index=True).merge(pid, on="slice_index", how="left")
+        corrected = OUT / "V4_m2star_corrected.csv"
+        if corrected.exists():
+            m2s = _snr(pd.read_csv(corrected))
+            m2s = m2s[m2s.snr == "25"].copy()
+            m2s["method"] = m2star_label
+            m2s = m2s.merge(pid, on="slice_index", how="left")
+        else:
+            sel = _snr(pd.read_csv(OUT / "V3_m2star_selection.csv"))
+            m2 = _snr(pd.read_csv(OUT / "V3_m2star.csv"))
+            rows = []
+            for _, r in sel[sel.selected].iterrows():
+                R, snr, K = int(r.R), str(r.snr), int(r.K)
+                if snr != "25":
+                    continue
+                sub = m2[(m2.R == R) & (m2.snr == snr) & (m2.outer_cap == K)].copy()
+                sub["method"] = m2star_label
+                rows.append(sub)
+            m2s = pd.concat(rows, ignore_index=True).merge(pid, on="slice_index", how="left")
     frames.append(m2s[["slice_index", "pid", "method", "R", "psnr", "ssim", "roi_nmse"]])
 
     wav = _snr(pd.read_csv(OUT / "V3_wavelet.csv"))
@@ -116,24 +122,24 @@ def _wilcoxon(d: np.ndarray) -> float:
     return float(sps.wilcoxon(d, zero_method="wilcox").pvalue)
 
 
-def analyse(d: pd.DataFrame) -> pd.DataFrame:
+def analyse(d: pd.DataFrame, a_label: str = "M2*") -> pd.DataFrame:
     rows = []
     for (R, metric), g in d.groupby(["R", "metric"]):
         piv = g.pivot_table(index="pid", columns="method", values="value", aggfunc="mean")
-        if "M2*" not in piv:
+        if a_label not in piv:
             continue
         for comp in COMPARATORS:
             if comp not in piv:
                 continue
-            pair = piv[["M2*", comp]].dropna()
-            diff = (pair["M2*"] - pair[comp]).to_numpy()
+            pair = piv[[a_label, comp]].dropna()
+            diff = (pair[a_label] - pair[comp]).to_numpy()
             ci = stats.mean_diff_ci(diff, seed_keys=(41, int(R), METRICS.index(metric), COMPARATORS.index(comp)))
             rows.append(
                 dict(
                     R=int(R),
                     snr="25",
                     metric=metric,
-                    A="M2*",
+                    A=a_label,
                     B=comp,
                     n_patients=len(diff),
                     mean_diff=float(np.mean(diff)),

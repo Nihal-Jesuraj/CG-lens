@@ -13,6 +13,20 @@
 > "+0.48/+0.13, PDHG never leads" wording is replaced. (iii) The 10/12 and 12/12
 > equivalence counts refer to E4 and F1 respectively and must be named.
 
+> **V4.1 joint-rule notice (2026-12-08).** A second correction supersedes the
+> v4 row above. The v4 rule padded K but held mu fixed; the v4.1 rule re-selects
+> lambda, mu and K jointly on a padded mean over all 30 `recon_val` slices, with
+> the rule committed in `V4_1_DESIGN.md` (`4a61ec3`) before the grid run. At
+> R = 4 it selects (lambda, mu, K) = (0.01, 0.01, 2) and evaluates at 30.90 dB;
+> the padded validation mean is 30.88 dB at mu = 0.01 against 30.32 dB at
+> mu = 0.1, so the earlier mu = 0.1 reading was itself an available-case-mean
+> artefact. The paired M2* - ADMM difference is then **+0.15 dB [0.09, 0.22]**
+> (Holm p = 6.3e-5), not the v4 -0.40 dB. All three R = 4 points are reported in
+> `tab:v4points`. Because both rules are post hoc and ADMM's stopping was not
+> tuned, the R = 4 solver ranking is **unresolved**; the v3 and v4 rows below are
+> kept as provenance, not as the current operating point. The other five cells
+> are unchanged in K (R = 12/16 keep K = 11/16).
+
 **Provenance of the "pre-declared" label.** This checkout *is* a git repository. `git log` shows `264ed42 "v3 design: claim-to-experiment matrix committed before v3 runs"` as the parent of `f52b820 "v3: matched TV baselines, high-R stress test, segmentation pilot, and quantum diagnostics"`; the tags are `paper-v1`, `paper-v2` (`9323c1b`) and `paper-v3` (`f52b820`). The v3 design therefore precedes the v3 run: C1–C4 are **pre-declared relative to v3**, and **post hoc relative to v2**. Do not call v2 or v3 "pre-registered".
 
 **How to use this file.** This is the single source of truth for what the v3 revision may claim. A sentence may ship only if it is in §3 or is a direct paraphrase of one matrix row. If a new sentence needs a number not in a row, add the row first. If a run does not appear here, it cannot enter the paper. The matrix is deliberately **closed**: the v3 work is finished; new analyses need new data, not another thread.

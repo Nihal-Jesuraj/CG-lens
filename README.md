@@ -8,10 +8,10 @@ contrast-enhanced T1 cohort. The project began as a course project (22MAT220);
 ## Paper and versions
 
 - Manuscript: `report/CG_Lens_Project_Report.pdf` (24 pages, IEEE Access class); `.tex` and `.docx` alongside.
-- Current artifact: `paper-v4`.
+- Current artifact: `paper-v4.1`.
 - Evidence ceiling: about 9/10 within one cohort; no clinical, external-validity, or quantum-advantage claim.
 - Claim ledgers: `report/V4_CLAIM_MATRIX.md` (current) and `report/V3_CLAIM_MATRIX.md` (v3 provenance).
-- Release record: `report/V4_RELEASE.md` (current) and `report/V3_RELEASE.md` (v3 provenance).
+- Release record: `report/V4.1_RELEASE.md` (current), `report/V4_RELEASE.md` and `report/V3_RELEASE.md` (provenance).
 
 | Tag | Commit | Contents |
 | --- | --- | --- |
@@ -20,9 +20,10 @@ contrast-enhanced T1 cohort. The project began as a course project (22MAT220);
 | `paper-v3` | `f52b820` | v3 results, retained for provenance |
 | `paper-v3.1` | `fb10b90` | corrected v3 (μ extension, R=12/16, aggregation, Protocol A) |
 | `paper-v3.2` | `2f0a6e5` | v3.1 plus wording and release-provenance fixes |
-| `paper-v4` | current | corrected K*, clustered inference, high-R solvers, IEEE Access edition |
+| `paper-v4` | `d7f1f9a` | corrected K*, clustered inference, high-R solvers, IEEE Access edition |
+| `paper-v4.1` | current | joint λ–μ–K selection, high-R F1, v4.1 manuscript |
 
-All six tags are published on `origin`.
+All tags are published on `origin`.
 
 ## Setup
 ```bash
@@ -63,7 +64,7 @@ PLAN_v4 §3 uses dHash Hamming distance ≤ 6, drops cross-class matches, and me
 ## Pre-registration and history
 
 - The public repository is https://github.com/Nihal-Jesuraj/CG-lens. The E9 analysis plan is an internal pre-registration, not an independent registration. It is recorded as the tags `e9-prereg` (commit `f9da241`) and `e9-prereg-amendment-1` (commit `a362a38`), both of which precede the E9 results commit.
-- The primary results correspond to commit `1045cbbc984d03f2952dd6830e922e0922a724b2`. The tag `paper-v4` is the current manuscript archive; `paper-v3.2`, `paper-v3.1`, `paper-v3`, `paper-v2` (`9323c1b`), and `paper-v1` (`469a992`) are retained for provenance.
+- The primary results correspond to commit `1045cbbc984d03f2952dd6830e922e0922a724b2`. The tag `paper-v4.1` is the current manuscript archive; `paper-v4`, `paper-v3.2`, `paper-v3.1`, `paper-v3`, `paper-v2` (`9323c1b`), and `paper-v1` (`469a992`) are retained for provenance.
 - `CG-lens-paper.bundle` is an incremental git bundle on top of public commit `8348883`. Clone the public repository first, then:
   ```bash
   git bundle verify CG-lens-paper.bundle
@@ -125,8 +126,9 @@ make reproduce             # python run_all.py --n-jobs 4
 The v3 outputs are under `results/followup/` with a `V3_` prefix.  The M2
 `mu`-grid edge extension is a separate stage (`V3_mu_extension.py`) in
 `make reproduce-v3`.  The `paper-v2` tag is immutable; the current manuscript
-revision is `paper-v4` (`paper-v3.2`, `paper-v3.1` and `paper-v3` are retained
-for provenance).  `make reproduce-v3` reruns every v3 stage and then rebuilds
+revision is `paper-v4.1` (`paper-v4`, `paper-v3.2`, `paper-v3.1` and `paper-v3`
+are retained for provenance).  `make reproduce-v3` reruns every v3 stage and
+then rebuilds
 `V3_collected.json` and `report/v3_generated.tex`; `make reproduce` reruns the
 primary pipeline and rebuilds the v2 and v3 tables.  `make reproduce-tables`
 only regenerates `report/v3_generated.tex` from the committed

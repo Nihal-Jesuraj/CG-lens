@@ -50,6 +50,7 @@ import config
 from src import common, metrics, recon
 from src import mri_ops as mo
 from src import wavelet as wv
+from src.followup_stats import select_k
 from experiments.tune import tune_cell, _extend
 from scripts.followup.D7_optional_solvers import admm_tv, chambolle_pock_tv
 
@@ -326,13 +327,6 @@ def m2_val_iterates(i, x, R, snr, params):
         store_iterates=True,
     )
     return [float(metrics.psnr(it, x)) for it in info["iterates"]]
-
-
-def select_k(psnr_by_k: np.ndarray, tol: float = 0.01) -> int:
-    """Max mean PSNR; tie-break toward the smaller K within tol."""
-    best = float(np.max(psnr_by_k))
-    candidates = np.flatnonzero(psnr_by_k >= best - tol)
-    return int(candidates[0])
 
 
 def m2_eval_one(i, x, mask, R, snr, params, cap):

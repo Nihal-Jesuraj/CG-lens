@@ -45,34 +45,13 @@ import config
 from src import common, data
 from src import mri_ops as mo
 from src import qp_reference as qr
+from src.cg import jacobi_pcg
 
 OUT = config.RESULTS_DIR / "followup"
 PREFS = [0.1, 1.0, 10.0]
 EPS_GRID = [1e-3, 1e-6, 1e-9]
 KAPPA_FACTORS = [0.1, 1.0, 10.0]
 E2_LAMBDA_32 = 1e-2
-
-
-def jacobi_pcg(matvec, b: np.ndarray, diag: np.ndarray, rtol: float = 1e-6, maxit: int = 5000):
-    """Jacobi-preconditioned CG; returns (x, iters, converged).  Baseline only."""
-    x = np.zeros_like(b)
-    r = b.copy()
-    bn = float(np.linalg.norm(b))
-    z = r / diag
-    p = z.copy()
-    rz = float(np.dot(r, z))
-    for k in range(1, maxit + 1):
-        Ap = matvec(p)
-        alpha = rz / float(np.dot(p, Ap))
-        x += alpha * p
-        r -= alpha * Ap
-        if np.linalg.norm(r) <= rtol * bn:
-            return x, k, True
-        z = r / diag
-        rz_new = float(np.dot(r, z))
-        p = z + (rz_new / rz) * p
-        rz = rz_new
-    return x, maxit, False
 
 
 def pcg_table() -> pd.DataFrame:
